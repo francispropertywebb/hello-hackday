@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Privacy: the browser refuses any attempt by this page to send data out. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>After the Drive</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #edf2f0; --card: #ffffff; --ink: #14251f; --soft: #465851;
+  --line: #74857e; --accent: #0a5f40; --on-accent: #ffffff; --tint: #d9ebe2;
+  --warn: #7a3b00; --warn-bg: #fff0dc; --error: #a3161c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1b17; --card: #192822; --ink: #eef5f2; --soft: #b6c6be;
+    --line: #7d9188; --accent: #7fd8ae; --on-accent: #0b1f17; --tint: #21402f;
+    --warn: #ffc98a; --warn-bg: #38270f; --error: #ff9d9d;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 1.125rem/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+header, main, footer { max-width: 36rem; margin: 0 auto; padding: 0 max(1rem, env(safe-area-inset-left)); }
+header { padding-top: 1.25rem; }
+.brand { margin: 0; font-weight: 700; color: var(--accent); }
+footer { padding-top: 1.5rem; padding-bottom: 2rem; color: var(--soft); font-size: 1rem; }
+
+/* Progress looks like the road markings on the way home */
+.road { display: flex; gap: .75rem; margin: .75rem 0 .25rem; padding: 0; list-style: none; }
+.road li { flex: 1; height: .5rem; border-radius: .25rem; border: 2px solid var(--line); }
+.road li.done { background: var(--accent); border-color: var(--accent); }
+.step { margin: 0; color: var(--soft); font-size: 1rem; }
+
+h1 { font-size: 1.85rem; line-height: 1.2; margin: 1.25rem 0 .75rem; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 .5rem; }
+p { margin: 0 0 1rem; }
+ul { padding-left: 1.25rem; margin: 0 0 1rem; }
+main li + li { margin-top: .35rem; }
+
+fieldset { border: 0; margin: 0 0 1.75rem; padding: 0; min-width: 0; }
+legend, .label { display: block; padding: 0; margin-bottom: .5rem; font-weight: 700; font-size: 1.2rem; line-height: 1.3; }
+.hint { color: var(--soft); margin: 0 0 .6rem; font-size: 1rem; }
+
+.opt {
+  display: flex; align-items: flex-start; gap: .75rem; min-height: 3rem; padding: .7rem .9rem; margin-bottom: .5rem;
+  background: var(--card); border: 2px solid var(--line); border-radius: .6rem; cursor: pointer;
+}
+.opt input { flex: none; width: 1.35rem; height: 1.35rem; margin: .15rem 0 0; accent-color: var(--accent); }
+.opt:has(:checked) { border-color: var(--accent); background: var(--tint); font-weight: 600; }
+.opt:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.opt input:focus-visible { outline: none; }
+.opt small { display: block; font-size: 1rem; font-weight: 400; color: var(--soft); }
+.opt .tag { display: block; font-size: 1rem; font-weight: 700; color: var(--accent); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .5rem; }
+.row .opt { margin: 0; }
+
+textarea {
+  width: 100%; min-height: 6.5rem; padding: .8rem; font: inherit; color: inherit; background: var(--card);
+  border: 2px solid var(--line); border-radius: .6rem; resize: vertical;
+}
+textarea:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.flags:empty { display: none; }
+.flags { margin: .75rem 0 1.5rem; }
+.flag { padding: .75rem .9rem; margin-bottom: .5rem; background: var(--warn-bg); border-left: 5px solid var(--warn); border-radius: .3rem; }
+.flag p { margin: 0; }
+.flag p + p { margin-top: .25rem; }
+
+.card { padding: 1rem 1.1rem; margin-bottom: 1rem; background: var(--card); border-left: 5px solid var(--accent); border-radius: .5rem; }
+.card > :last-child { margin-bottom: 0; }
+.say { font-size: 1.3rem; line-height: 1.4; font-weight: 600; }
+.note { padding: .9rem 1rem; margin-bottom: 1.5rem; background: var(--tint); border-radius: .5rem; }
+.error { color: var(--error); font-weight: 700; margin: 0 0 1rem; }
+.error:empty { display: none; }
+
+.actions { display: flex; flex-direction: column; gap: .75rem; margin-top: 1.5rem; }
+button {
+  min-height: 3.25rem; padding: .75rem 1.25rem; font: inherit; font-weight: 700; cursor: pointer;
+  border-radius: .6rem; border: 2px solid var(--accent); background: transparent; color: var(--accent);
+}
+button.main { background: var(--accent); color: var(--on-accent); }
+
+@media (forced-colors: active) {
+  .road li.done { background: Highlight; }
+  .opt:has(:checked) { border-color: Highlight; }
+}
+</style>
+</head>
+<body>
+<header>
+  <p class="brand">After the Drive</p>
+  <div id="progress"></div>
+</header>
+<main id="view"><noscript>This page needs JavaScript. Nothing you enter leaves your device.</noscript></main>
+<footer>
+  <p>Not for use while driving. Nothing you enter is saved or leaves this device.</p>
+</footer>
+<script>
+// All the words a parent sees as a prompt live here, so they can be edited without touching the app code below.
+
+const DRIVE = [
+  { id: 'good', label: 'It went well' },
+  { id: 'quiet', label: 'It was quiet' },
+  { id: 'tense', label: 'It was a bit tense' },
+  { id: 'bad', label: 'It went badly' },
+];
+
+const MOOD = [
+  { id: 'happy', label: 'Happy or chatty' },
+  { id: 'calm', label: 'Calm' },
+  { id: 'quiet', label: 'Quiet or keeping to themselves' },
+  { id: 'upset', label: 'Upset or angry' },
+  { id: 'unsure', label: 'I can’t tell' },
+];
+
+const COMFORT = [
+  'Offer food, a drink or a rest before any words.',
+  'Say you love them. Leave football out of it.',
+  'Let them choose company or space. Either is fine.',
+];
+
+const PRAISE = [
+  { id: 'brave', label: 'Tried something brave', line: 'I saw you try something brave today.' },
+  { id: 'bounce', label: 'Recovered after a mistake', line: 'When something went wrong, you got straight back into it.' },
+  { id: 'effort', label: 'Kept working hard', line: 'You kept working, even when you looked tired.' },
+  { id: 'kind', label: 'Looked after a team-mate', line: 'I noticed you looking after a team-mate.' },
+  { id: 'learn', label: 'Tried something new', line: 'You gave something new a proper go.' },
+  { id: 'joy', label: 'Enjoyed playing', line: 'You looked like you were enjoying yourself, and I loved seeing that.' },
+  { id: 'fair', label: 'Played fairly', line: 'You played fairly, and I noticed.' },
+  { id: 'own', label: 'Something else', line: '' },
+];
+
+// Answers are 'yes', 'no' or 'unsure'.
+const CHECKS = [
+  { id: 'kind', ask: 'Is it kind?', hint: 'Imagine hearing it from your boss after a hard day.' },
+  { id: 'control', ask: 'Can they control it?', hint: 'Effort, yes. The result, their size or the referee, no.' },
+  { id: 'ready', ask: 'Are they ready to hear it?', hint: 'If they haven’t brought up the match, they may not be.' },
+  { id: 'coach', ask: 'Is it the coach’s job?', hint: 'Tactics, position and technique usually are.' },
+];
+
+// The first rule that matches gives the suggestion. Rules that protect the relationship come first.
+const SUGGEST = [
+  { when: a => a.coach === 'yes', choice: 'letgo', why: 'You said this is the coach’s job.' },
+  { when: a => a.control === 'no', choice: 'letgo', why: 'You said your child can’t control this.' },
+  { when: a => a.ready !== 'yes', choice: 'wait', why: 'Your child may not be ready to hear this.' },
+  { when: a => a.kind !== 'yes', choice: 'ask', why: 'This may not come across as kind. A question lets your child lead.' },
+  { when: () => true, choice: 'ask', why: 'A question lets your child find the answer first.' },
+];
+
+const CHOICES = [
+  {
+    id: 'letgo', label: 'Let it go', hint: 'Say nothing about it. The praise is enough.',
+    pick: 'Choose a thought to hold on to',
+    prompts: [
+      'One match doesn’t need fixing.',
+      'They probably already know.',
+      'My job today is to be their parent.',
+    ],
+  },
+  {
+    id: 'ask', label: 'Ask a question instead', hint: 'Ask once, then follow where they take it.',
+    pick: 'Choose one question',
+    prompts: [
+      'What was the most fun bit today?',
+      'Was there anything you want to talk about? It’s fine if not.',
+      'Which bit felt good, and which bit felt hard?',
+      'Is there anything you’d like to try next time?',
+      'Would you like any help from me, or shall I just watch?',
+    ],
+  },
+  {
+    id: 'wait', label: 'Wait', hint: 'Keep it for another day, if it still matters.',
+    pick: 'Choose when you’ll think about it again',
+    prompts: [
+      'Not before they’ve had a night’s sleep.',
+      'Only if they bring it up.',
+      'Before their next training session, if it still matters to me.',
+    ],
+  },
+];
+
+const APOLOGY = {
+  tense: 'I think I talked too much about the match in the car. Sorry about that. You don’t have to say anything.',
+  bad: 'I’m sorry about how I spoke in the car. You didn’t need that from me. You don’t have to say anything.',
+};
+
+const WAYS = [
+  'Side by side works well: cooking, walking the dog, drawing.',
+  'A text or a note is fine, if that’s easier for them.',
+  'They don’t need to look at you or answer.',
+  'If they change the subject, go with it.',
+];
+
+// Simple phrase flags. These are hints: the parent can always ignore them.
+const FLAGS = [
+  { re: /\b(?:should|could|ought to|must)(?:\s+not|n['’]t)?\s*(?:have|['’]ve)\b|\b(?:should|could|must)['’]?(?:a|ve)\b/i, why: 'can sound like telling off, because the moment has gone.', tryThis: 'What would you like to try next time?' },
+  { re: /\byou(?: need| have| ought| got|['’]ve got| have got) to\b/i, why: 'can sound like an order.', tryThis: 'Is there anything you’d like to work on?' },
+  { re: /\bwhy (?:did|do|were|are|was|is|would|have)(?:n['’]?t)? ?(?:you|not)?\b/i, why: 'can make a child feel they must defend themselves.', tryThis: 'How did you see that bit?' },
+  { re: /\b(?:lazy|rubbish|terrible|awful|useless|embarrass\w*|disappoint\w*|pathetic|hopeless|not good enough|poor)\b/i, why: 'may be the only word they remember.', tryThis: 'That looked hard today.' },
+  { re: /\b(?:better|worse|faster|slower|harder) than\b|\bbest (?:player|on the pitch|one)\b/i, why: 'compares them with someone else.', tryThis: 'I love watching you play your way.' },
+  { re: /\b(?:always|never)\b/i, why: 'turns one moment into a label.', tryThis: 'I noticed that today.' },
+  { re: /\b(?:win|won|winning|lose|lost|losing|scored?|goals?|result)\b/i, why: 'is about the result, which they can’t fully control.', tryThis: 'I loved how hard you worked.' },
+  { re: /\b(?:but|however)\b/i, why: 'can wipe out the kind words before it.', tryThis: 'ending the sentence before this word.' },
+];
+
+function findFlags(text) {
+  return FLAGS.flatMap(f => {
+    const m = text.match(f.re);
+    return m ? [{ phrase: m[0].trim(), why: f.why, tryThis: f.tryThis }] : [];
+  });
+}
+
+function suggestFor(answers) {
+  return SUGGEST.find(s => s.when(answers));
+}
+
+</script>
+<script>
+// State is kept in memory only. Closing or reloading the page clears it.
+const blank = () => ({
+  started: false, drive: '', mood: '', comforted: false, praiseOnly: false,
+  praise: '', praiseText: '', advice: '', checks: {}, choice: '', prompts: {},
+});
+let s = blank();
+
+const view = document.getElementById('view');
+const progress = document.getElementById('progress');
+const STEP = { checkin: 1, comfort: 1, praise: 2, advice: 3, choose: 4, talk: 5 };
+const byId = (list, id) => list.find(x => x.id === id);
+
+// Builds elements with text nodes only, so whatever a parent types is never treated as HTML.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === false || v == null) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter(x => x != null && x !== false));
+  return el;
+}
+
+function radios({ name, legend, hint, options, value, onpick, row, suggested }) {
+  const hintId = hint && `${name}-hint`;
+  const opts = options.map(o => h('label', { class: 'opt' },
+    h('input', { type: 'radio', name, value: o.id, checked: o.id === value, onchange: () => onpick(o.id) }),
+    h('span', {},
+      o.id === suggested && h('span', { class: 'tag' }, 'Suggested'),
+      o.label,
+      o.hint && h('small', {}, o.hint))));
+  return h('fieldset', { id: `f-${name}`, 'aria-describedby': hintId },
+    h('legend', {}, legend),
+    hint && h('p', { class: 'hint', id: hintId }, hint),
+    row ? h('div', { class: 'row' }, opts) : opts);
+}
+
+// A text box whose phrase flags update shortly after typing stops.
+function flaggedText({ id, label, hint, value, oninput }) {
+  const flags = h('div', { class: 'flags', role: 'status' });
+  const show = text => {
+    const found = findFlags(text);
+    flags.replaceChildren(...found.map(f => h('div', { class: 'flag' },
+      h('p', {}, h('strong', {}, `“${f.phrase}” `), f.why),
+      h('p', {}, 'You could try: ', h('em', {}, f.tryThis)))),
+      ...(found.length ? [h('p', { class: 'hint' }, 'These are only hints. You can ignore them.')] : []));
+  };
+  let timer;
+  const box = h('textarea', {
+    id, value, maxlength: 500, 'aria-describedby': `${id}-hint`,
+    oninput: e => { oninput(e.target.value); clearTimeout(timer); timer = setTimeout(() => show(e.target.value), 500); },
+  });
+  show(value);
+  return {
+    box, show,
+    nodes: [h('label', { class: 'label', for: id }, label), h('p', { class: 'hint', id: `${id}-hint` }, hint), box, flags],
+  };
+}
+
+const button = (text, onclick, main) => h('button', { type: 'button', class: main && 'main', onclick }, text);
+const back = () => button('Back', () => history.back());
+
+// Shows an error and moves to the first question that needs an answer.
+function need(message, fieldId) {
+  const err = document.getElementById('error');
+  const field = document.getElementById(fieldId);
+  const target = field.matches('textarea') ? field : field.querySelector('input');
+  field.before(err); // Sits beside the question, so it can be seen as well as heard.
+  err.textContent = message;
+  target.focus({ preventScroll: true });
+  err.scrollIntoView({ block: 'center' });
+}
+const actions = (...kids) => [h('p', { id: 'error', class: 'error', role: 'alert' }), h('div', { class: 'actions' }, kids)];
+
+const screens = {
+  start: () => ({
+    title: 'Plan a better talk after the match',
+    body: [
+      h('p', {}, 'For parents of 9 to 12-year-old footballers. Use it later in the day, on your own, once you’re home.'),
+      h('p', {}, 'In about three minutes you’ll choose one thing to praise, and decide what to do with any advice.'),
+      h('p', { class: 'note' }, h('strong', {}, 'Not for use while driving. '), 'If you’re in the car, put this away until you’re home.'),
+      actions(button('I’m home, start', () => { s = blank(); s.started = true; go('checkin'); }, true)),
+    ],
+  }),
+
+  checkin: () => ({
+    title: 'How are things now?',
+    body: [
+      radios({ name: 'drive', legend: 'How did the drive home go?', options: DRIVE, value: s.drive, onpick: v => { s.drive = v; } }),
+      radios({ name: 'mood', legend: 'How does your child seem now?', options: MOOD, value: s.mood, onpick: v => { s.mood = v; } }),
+      actions(button('Continue', () => {
+        if (!s.drive) return need('Choose how the drive home went.', 'f-drive');
+        if (!s.mood) return need('Choose how your child seems now.', 'f-mood');
+        s.praiseOnly = false; s.comforted = false;
+        go(s.mood === 'upset' ? 'comfort' : 'praise');
+      }, true), back()),
+    ],
+  }),
+
+  comfort: () => ({
+    title: 'Comfort first',
+    body: [
+      h('p', {}, 'Your child seems upset. The match can wait.'),
+      h('ul', {}, COMFORT.map(t => h('li', {}, t))),
+      APOLOGY[s.drive] && h('div', { class: 'card' },
+        h('h2', {}, 'If you want to say sorry'), h('p', { class: 'say' }, APOLOGY[s.drive])),
+      h('p', { class: 'hint' }, 'If you’re worried it’s about more than football, put this aside and talk to them, or to someone you trust. Clubs usually have a welfare officer.'),
+      actions(
+        button('Leave it for today', () => { s.praiseText = ''; go('end'); }, true),
+        button('Plan some praise only', () => { s.comforted = true; s.praiseOnly = true; go('praise'); }),
+        button('Carry on with every step', () => { s.comforted = true; s.praiseOnly = false; go('praise'); }),
+        back()),
+    ],
+  }),
+
+  praise: () => {
+    const text = flaggedText({
+      id: 'praiseText', label: 'Put it in your own words', hint: 'Make it something you really saw. Leave advice out.',
+      value: s.praiseText, oninput: v => { s.praiseText = v; },
+    });
+    return {
+      title: 'Choose one thing to praise',
+      body: [
+        h('p', {}, 'Praise may land better on its own, with no advice after it.'),
+        radios({
+          name: 'praise', legend: 'What did you see?', options: PRAISE, value: s.praise,
+          onpick: v => {
+            // Keep anything the parent has written. Only replace an untouched starter line.
+            const untouched = !s.praiseText.trim() || PRAISE.some(p => p.line && p.line === s.praiseText);
+            s.praise = v;
+            if (untouched) { s.praiseText = byId(PRAISE, v).line; text.box.value = s.praiseText; text.show(s.praiseText); }
+          },
+        }),
+        text.nodes,
+        actions(button('Continue', () => {
+          if (!s.praise) return need('Choose one thing you saw.', 'f-praise');
+          if (!s.praiseText.trim()) return need('Write the praise in your own words.', 'praiseText');
+          go(s.praiseOnly ? 'talk' : 'advice');
+        }, true), back()),
+      ],
+    };
+  },
+
+  advice: () => {
+    const text = flaggedText({
+      id: 'advice', label: 'What do you want to say?', hint: 'Write it as you’d really say it. Only you will see this.',
+      value: s.advice, oninput: v => { s.advice = v; },
+    });
+    return {
+      title: 'Now look at the advice',
+      body: [
+        text.nodes,
+        CHECKS.map(c => radios({
+          name: c.id, legend: c.ask, hint: c.hint, row: true, value: s.checks[c.id],
+          options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }, { id: 'unsure', label: 'Not sure' }],
+          onpick: v => { s.checks[c.id] = v; },
+        })),
+        actions(
+          button('Continue', () => {
+            if (!s.advice.trim()) return need('Write your advice, or choose “I have no advice”.', 'advice');
+            const missing = CHECKS.find(c => !s.checks[c.id]);
+            if (missing) return need(`Answer: ${missing.ask}`, `f-${missing.id}`);
+            go('choose');
+          }, true),
+          button('I have no advice', () => { s.advice = ''; s.checks = {}; s.choice = ''; go('talk'); }),
+          back()),
+      ],
+    };
+  },
+
+  choose: () => {
+    const hint = suggestFor(s.checks);
+    const more = h('div', {});
+    const showPrompts = () => {
+      const c = byId(CHOICES, s.choice);
+      more.replaceChildren(...(c ? [radios({
+        name: 'prompt', legend: c.pick, value: s.prompts[c.id],
+        options: c.prompts.map(p => ({ id: p, label: p })), onpick: v => { s.prompts[c.id] = v; },
+      })] : []));
+    };
+    showPrompts();
+    return {
+      title: 'What will you do with it?',
+      body: [
+        h('div', { class: 'card' }, h('h2', {}, 'What you wanted to say'), h('p', {}, s.advice)),
+        h('p', { class: 'note' }, h('strong', {}, `Suggested: ${byId(CHOICES, hint.choice).label.toLowerCase()}. `), `${hint.why} It’s your decision.`),
+        radios({ name: 'choice', legend: 'Choose one', options: CHOICES, value: s.choice, suggested: hint.choice, onpick: v => { s.choice = v; showPrompts(); } }),
+        more,
+        actions(button('Continue', () => {
+          if (!s.choice) return need('Choose what to do with your advice.', 'f-choice');
+          if (!s.prompts[s.choice]) return need(`${byId(CHOICES, s.choice).pick}.`, 'f-prompt');
+          go('talk');
+        }, true), back()),
+      ],
+    };
+  },
+
+  talk: () => {
+    const c = !s.praiseOnly && s.advice.trim() ? byId(CHOICES, s.choice) : null;
+    const prompt = c && s.prompts[c.id];
+    const after = {
+      letgo: () => [h('h2', {}, 'Let the advice go'), h('p', {}, 'Say nothing about it. Hold on to this:'), h('p', { class: 'say' }, prompt)],
+      wait: () => [h('h2', {}, 'Keep the advice for another day'), h('p', { class: 'say' }, prompt)],
+      ask: () => [h('h2', {}, 'If they seem happy to talk, ask'), h('p', { class: 'say' }, prompt), h('p', {}, 'Ask once. If they don’t answer, that’s fine.')],
+    };
+    return {
+      title: 'Your plan for the talk',
+      body: [
+        APOLOGY[s.drive] && h('div', { class: 'card' }, h('h2', {}, 'If you want to say sorry first'), h('p', { class: 'say' }, APOLOGY[s.drive])),
+        h('div', { class: 'card' }, h('h2', {}, 'Say this, then stop'), h('p', { class: 'say' }, s.praiseText.trim())),
+        c && h('div', { class: 'card' }, after[c.id]()),
+        h('h2', {}, 'Make it easy for them'),
+        h('ul', {}, WAYS.map(t => h('li', {}, t))),
+        h('p', { class: 'note' }, h('strong', {}, 'Now put your phone away. '), 'Finishing clears everything you entered.'),
+        actions(button('Finish and clear', () => go('end'), true), back()),
+      ],
+    };
+  },
+
+  end: () => {
+    const later = !s.praiseText.trim();
+    s = blank();
+    return {
+      title: later ? 'Leave it for today' : 'Go and be with them',
+      body: [
+        h('p', {}, later ? 'Waiting is a good choice. Come back another day, or not at all.' : 'One kind thing is enough. Everything you entered has been cleared.'),
+        actions(button('Start again', () => go('start'))),
+      ],
+    };
+  },
+};
+
+// Stops the phone's back and forward buttons reaching a screen that has no answers behind it.
+function allowed(name) {
+  if (name === 'start' || name === 'end') return true;
+  if (!s.started) return false;
+  if (name === 'checkin') return true;
+  if (!s.drive || !s.mood) return false;
+  if (name === 'comfort') return s.mood === 'upset';
+  if (s.mood === 'upset' && !s.comforted) return false;
+  if (name === 'praise') return true;
+  if (!s.praise || !s.praiseText.trim()) return false;
+  if (name === 'advice') return !s.praiseOnly;
+  const checked = s.advice.trim() && CHECKS.every(c => s.checks[c.id]);
+  if (name === 'choose') return !s.praiseOnly && Boolean(checked);
+  return s.praiseOnly || !s.advice.trim() || Boolean(checked && s.choice && s.prompts[s.choice]);
+}
+
+function render(name, moveFocus) {
+  if (!screens[name] || !allowed(name)) {
+    name = s.started ? 'checkin' : 'start';
+    history.replaceState({ name }, '');
+  }
+  const { title, body } = screens[name]();
+  const step = STEP[name];
+  progress.replaceChildren(...(step ? [
+    h('ol', { class: 'road', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(n => h('li', { class: n <= step && 'done' }))),
+    h('p', { class: 'step' }, `Step ${step} of 5`),
+  ] : []));
+  const heading = h('h1', { tabindex: '-1' }, title);
+  view.replaceChildren(heading, ...body.flat(Infinity).filter(Boolean));
+  document.title = `${step ? `Step ${step} of 5: ` : ''}${title} | After the Drive`;
+  scrollTo(0, 0);
+  if (moveFocus) heading.focus({ preventScroll: true });
+}
+
+function go(name) {
+  history.pushState({ name }, '');
+  render(name, true);
+}
+
+addEventListener('popstate', e => render(e.state?.name || 'start', true));
+history.replaceState({ name: 'start' }, '');
+render('start', false);
+</script>
+</body>
+</html>
