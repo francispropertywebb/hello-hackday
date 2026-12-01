@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Privacy: the browser refuses any attempt by this page to load or send data in the background. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Next Session</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%231b2733'/%3E%3Cpath d='M12 35 24 13 36 35Z' fill='none' stroke='%23e4f222' stroke-width='4'/%3E%3Ccircle cx='12' cy='35' r='5' fill='%23e4f222'/%3E%3Ccircle cx='24' cy='13' r='5' fill='%23e4f222'/%3E%3Ccircle cx='36' cy='35' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; --bg: #f3f4ee; --card: #fff; --ink: #15181c; --soft: #474e55; --line: #6f777e; --navy: #1b2733; --vis: #e4f222; --pitch: #dcead3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.125rem/1.5 "Helvetica Neue", "Segoe UI", system-ui, sans-serif; overflow-wrap: break-word; }
+header { background: var(--navy); color: #fff; border-bottom: .4rem solid var(--vis); }
+.top, main { max-width: 38rem; margin: 0 auto; padding: .8rem max(1rem, env(safe-area-inset-left)); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.logo { display: block; width: 11rem; max-width: 100%; height: auto; }
+#home { background: transparent; color: #fff; border-color: #fff; }
+#home:focus-visible { outline-color: var(--vis); }
+[hidden] { display: none !important; }
+main { padding-bottom: 2rem; }
+h1 { font-size: 1.9rem; line-height: 1.15; margin: .75rem 0; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 .5rem; }
+h3 { font-size: 1.05rem; margin: 1rem 0 .25rem; }
+p { margin: 0 0 .75rem; }
+ul { margin: 0 0 .75rem; padding-left: 1.25rem; }
+.soft { color: var(--soft); font-size: 1rem; }
+fieldset { border: 0; margin: 0 0 1.75rem; padding: 0; min-width: 0; }
+legend, .label { padding: 0; margin: 0 0 .5rem; font-weight: 700; font-size: 1.2rem; }
+.stepper { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.stepper button { width: 3.5rem; font-size: 1.6rem; line-height: 1; padding: 0; }
+.stepper output { min-width: 3.5rem; text-align: center; font-size: 2.4rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.opts { display: grid; gap: .5rem; }
+.opts.row { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+.opt { display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding: .6rem .9rem; background: var(--card); border: 2px solid var(--line); border-radius: .5rem; cursor: pointer; }
+.opt input { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--navy); }
+.opt:has(:checked) { border-color: var(--navy); box-shadow: inset .4rem 0 var(--vis); background: #fbfde3; font-weight: 700; }
+.opt:has(:focus-visible), button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.opt input:focus-visible { outline: none; }
+button { min-height: 3rem; padding: .7rem 1.1rem; font: inherit; font-weight: 700; color: var(--navy); background: var(--card); border: 2px solid var(--navy); border-radius: .5rem; cursor: pointer; }
+button.main { background: var(--navy); color: #fff; }
+button[aria-disabled=true] { opacity: .55; cursor: default; }
+.actions { display: grid; gap: .6rem; margin: 1.25rem 0; }
+/* Wraps to one column only when very large text leaves no room */
+.intro { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 1rem 0; }
+.intro > div { flex: 1 1 10rem; min-width: 0; }
+.intro h1 { margin: 0 0 .5rem; }
+.intro p { margin: 0; }
+.hero svg { display: block; width: 100%; height: clamp(8rem, 38vw, 14rem); border-radius: .75rem; }
+.words-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .5rem 0; }
+.words-top .label { margin: 0; }
+.close { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; font-size: 1.6rem; line-height: 1; background: none; border: 0; }
+.minor { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: .5rem 0 .5rem -.25rem; }
+.minor button { text-align: left; min-height: 2.75rem; padding: .4rem .25rem; background: none; border: 0; font-size: 1rem; font-weight: 400; text-decoration: underline; text-underline-offset: .2em; }
+.error { color: #a3161c; font-weight: 700; }
+.error:empty, .status:empty { display: none; }
+.status { padding: .75rem 1rem; background: #fbfde3; border-left: .4rem solid var(--navy); }
+.bar { padding: .9rem 1rem; margin: 0 0 1.25rem; background: var(--card); border: 2px solid var(--line); border-radius: .5rem; }
+.bar p { margin: .4rem 0 0; }
+.act { padding: 1rem; margin: 0 0 1rem; background: var(--card); border-top: .4rem solid var(--navy); border-radius: .3rem; }
+.time { margin: 0; color: var(--soft); font-weight: 700; font-size: 1rem; }
+.groups { padding: .7rem .9rem; background: var(--vis); font-weight: 700; font-size: 1.2rem; border-radius: .3rem; }
+.start { padding: .6rem .9rem; border-left: .4rem solid var(--navy); background: var(--bg); }
+figure { margin: 1rem 0; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--pitch); border-radius: .3rem; }
+.mic { display: grid; place-items: center; width: 6.5rem; height: 6.5rem; flex: none; margin: 0; padding: 0; border-radius: 50%; }
+.mic svg { width: 3.25rem; height: 3.25rem; }
+.mic .stop, .mic[aria-pressed=true] .talk { display: none; }
+.mic[aria-pressed=true] .stop { display: block; }
+.mic[aria-pressed=true] { background: #a3161c; border-color: #a3161c; color: #fff; }
+.heard { padding: .8rem 1rem; margin: 0 0 1.25rem; background: var(--card); border-left: .4rem solid var(--vis); }
+.heard p:last-child { margin: 0; }
+textarea.short { min-height: 7.5rem; font-size: 1.125rem; }
+.video { position: relative; }
+.over { position: absolute; inset: 0; width: 100%; padding: 0; background: none; border: 0; border-radius: .3rem; }
+.disc { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; transform: translate(-50%, -50%); border-radius: 50%; background: var(--vis); color: var(--navy); border: 3px solid var(--navy); }
+.disc svg { width: 2.25rem; height: 2.25rem; }
+.disc .go { margin-left: .2rem; }
+/* While playing, a small pause button sits in the corner, clear of the caption */
+.playing .disc { left: auto; right: 2%; top: auto; bottom: 17%; width: 2.5rem; height: 2.5rem; transform: none; }
+.playing .disc svg { width: 1.25rem; height: 1.25rem; }
+.disc .halt, .playing .go { display: none; }
+.playing .halt { display: block; }
+details { margin: .5rem 0; }
+summary { min-height: 2.75rem; padding: .55rem 0; font-weight: 700; cursor: pointer; }
+textarea { width: 100%; min-height: 14rem; padding: .75rem; font: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: .5rem; }
+@media print { .actions, .swap, details.msg { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <!-- Logo: three players in a passing triangle, with the ball arriving at the next one -->
+    <svg class="logo" viewBox="0 0 208 48" role="img" aria-label="Next Session">
+      <g aria-hidden="true">
+        <path d="M9 39 24 10 39 39Z" fill="none" stroke="#e4f222" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="9" cy="39" r="6.5" fill="#e4f222"/><circle cx="24" cy="10" r="6.5" fill="#e4f222"/>
+        <circle cx="39" cy="39" r="7" fill="#fff" stroke="#1b2733" stroke-width="2"/><circle cx="39" cy="39" r="2.4" fill="#1b2733"/>
+        <text x="60" y="22" fill="#fff" font-size="19" font-weight="800" letter-spacing="1.5">NEXT</text>
+        <text x="60" y="43" fill="#e4f222" font-size="19" font-weight="800" letter-spacing="1.5">SESSION</text>
+      </g>
+    </svg>
+    <button type="button" id="home" hidden>Home</button>
+  </div>
+</header>
+<main id="view"><noscript>This page needs JavaScript.</noscript></main>
+
+<script>
+// CONTENT. Every activity lives here.
+//   parts(n, k)  works out groups for n players including k keepers. Returns null if the activity
+//                doesn't work for that number, which is how the player filter hides it.
+//                It returns { text, uses }, where uses must equal n.
+//   reasons      the match reasons this activity suits best. These are picked first.
+
+const MIN = 8, MAX = 20;
+
+const PROBLEMS = [
+  {
+    id: 'long', label: 'We kept kicking it long', focus: 'Short passing and triangles',
+    why: 'We want the player on the ball to have two short passes on, one each side. Long is still fine when it’s the best choice.',
+    reasons: [['pressure', 'They were under pressure'], ['nooption', 'No one was close to pass to'], ['chose', 'They chose to, or were told to'], ['unsure', 'Not sure']],
+  },
+];
+const COMING = ['We struggled to create chances', 'We were too slow to get back when we lost the ball', 'We lost our shape', 'We were not fit enough'];
+
+const LEVELS = [['support', 'Needs support'], ['right', 'About right'], ['stretch', 'Needs a challenge']];
+
+const SLOTS = [['arrival', 'Arrival', 10], ['warmup', 'Warm-up', 15], ['practice1', 'Practice 1', 20], ['practice2', 'Practice 2', 20], ['game', 'Game', 20], ['finish', 'Finish', 5]];
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// Splits n into groups of a and b, using as few of b as possible. Returns null if it can't be done.
+function splitInto(n, a, b) {
+  for (let y = 0; y * b <= n; y += 1) {
+    if ((n - y * b) % a) continue;
+    const x = (n - y * b) / a;
+    return { text: [x && `${plural(x, 'group')} of ${a}`, y && `${plural(y, 'group')} of ${b}`].filter(Boolean).join(', '), uses: x * a + y * b };
+  }
+  return null;
+}
+
+const SQUARES = {
+  8: '3v1 + 3v1', 9: '4v1 + 3v1', 10: '4v1 + 4v1', 11: '4v2 + 4v1', 12: '4v2 + 4v2', 13: '5v2 + 4v2', 14: '5v2 + 5v2',
+  15: '5v2 + 3v1 + 3v1', 16: '4v2 + 4v2 + 3v1', 17: '5v2 + 4v1 + 4v1', 18: '4v2 + 4v2 + 4v2', 19: '5v2 + 4v2 + 4v2', 20: '5v2 + 5v2 + 4v2',
+};
+const addUp = text => text.match(/\d+/g).reduce((sum, x) => sum + Number(x), 0);
+
+function evenTeams(n) {
+  const joker = n % 2, side = (n - joker) / 2;
+  return { text: `${side}v${side}${joker ? ' plus 1 joker' : ''}`, uses: side * 2 + joker };
+}
+const keeperNote = k => (k >= 2 ? '' : k === 1 ? ' One keeper: an outfield player goes in the other goal, changing every few minutes.' : ' No keepers: outfield players take turns in goal.');
+
+const ACTIVITIES = [
+  {
+    id: 'build', slot: 'arrival', name: 'Build a triangle', reasons: [],
+    area: () => 'Any space', parts: n => (n % 2 ? { text: `${plural((n - 3) / 2, 'pair')} and 1 group of 3`, uses: n } : { text: plural(n / 2, 'pair'), uses: n }),
+    how: ['Pass in pairs as players arrive.', 'Two pairs who are ready can share a ball, with three passing and one in the middle.', 'Pass, then move to a new spot. One coach runs this while the other sets up.'],
+    say: ['Pass, then move.', 'Find a new space.'], easier: 'Stand closer and take as many touches as you like.', harder: 'Pass with the weaker foot.',
+    draw: { a: [[60, 90], [110, 40], [160, 90], [230, 50], [270, 100]], lines: [[60, 90, 110, 40], [110, 40, 160, 90], [160, 90, 60, 90], [230, 50, 270, 100]] },
+  },
+  {
+    id: 'moving', slot: 'warmup', name: 'Moving triangles', reasons: ['nooption', 'unsure', 'chose'],
+    area: n => (n > 14 ? 'About 40 x 30m' : 'About 30 x 25m'), parts: n => splitInto(n, 4, 3),
+    how: ['One ball per group, all moving in the same area.', 'Pass, then move so your group still makes a triangle.', 'Start at a jog and build up.'],
+    say: ['Look before it comes.', 'Pass, then move.'], easier: 'Use more space, and stand still to receive.', harder: 'Fewer touches, and change direction every time.',
+    draw: { a: [[50, 100], [85, 45], [125, 95]], b: [[180, 50], [215, 110], [260, 60]], lines: [[50, 100, 85, 45], [85, 45, 125, 95], [180, 50, 215, 110], [215, 110, 260, 60]] },
+  },
+  {
+    id: 'follow', slot: 'warmup', name: 'Pass and follow', reasons: ['pressure'],
+    area: () => 'A triangle of cones for each group, sides about 10m', parts: n => splitInto(n, 4, 5),
+    how: ['Put one player on each cone, and the rest at the start cone with the ball.', 'Pass to the next cone and follow your pass.', 'Change direction every two minutes.'],
+    say: ['Open your body before it comes.', 'Pass to their safe side.'], easier: 'Take two touches or more, at your own pace.', harder: 'Play one-two passes before moving on.',
+    draw: { a: [[90, 120], [75, 135], [160, 30], [230, 120]], lines: [[90, 120, 160, 30], [160, 30, 230, 120], [230, 120, 90, 120]] },
+  },
+  {
+    id: 'squares', slot: 'practice1', name: 'Keep the ball', reasons: ['nooption', 'unsure'],
+    area: () => 'Squares of about 12 x 12m, a little smaller for 3v1', parts: n => ({ text: SQUARES[n], uses: addUp(SQUARES[n]) }),
+    how: ['5 passes in a row = 1 point. A pass between two defenders = 1 bonus point.', 'Change defenders every minute, whatever the score.', 'Play 4 x 3 minutes, with short rests.'],
+    say: ['Can they see you?', 'Move as the ball moves.'], easier: 'Make the square bigger, or use one defender.', harder: 'Make the square smaller, or allow two touches.',
+    draw: { zones: [[90, 15, 140, 130]], a: [[95, 80], [160, 22], [224, 80], [125, 138], [195, 138]], b: [[145, 75], [175, 95]], lines: [[95, 80, 160, 22], [160, 22, 224, 80]] },
+  },
+  {
+    id: 'escape', slot: 'practice1', name: 'Win it and switch', reasons: ['pressure'],
+    area: () => 'Two squares side by side, each about 12 x 12m, for each pitch',
+    parts: n => {
+      const one = size => `${Math.floor(size / 2)}v${Math.floor(size / 2)}${size % 2 ? ' plus 1 joker' : ''}`;
+      if (n <= 11) return { text: `1 pitch: ${one(n)}`, uses: n };
+      if (n < 16) return null;
+      const first = Math.ceil(n / 2), second = n - first;
+      return { text: `2 pitches: ${one(first)} and ${one(second)}`, uses: first + second };
+    },
+    how: ['Each team has its own square. All of one team keep the ball at home, and two from the other team come to press. Any joker helps whoever has the ball.', 'If the pressers win it, they pass to their team in the other square and join them. Two from the team that lost it follow to press.', '6 passes in a row = 1 point. Change the pressers often. Play 4 x 3 minutes.'],
+    say: ['Know your next pass early.', 'Lost it? React.'], easier: 'Send one player to press.', harder: 'Make the squares smaller, or allow two touches.',
+    draw: { zones: [[20, 20, 135, 120], [165, 20, 135, 120]], a: [[35, 35], [140, 40], [40, 125], [138, 122]], b: [[80, 75], [105, 95], [220, 50], [255, 105]], lines: [[35, 35, 140, 40], [105, 95, 220, 50]] },
+  },
+  {
+    id: 'three', slot: 'practice1', name: 'Three-team keep-ball', reasons: ['chose'],
+    area: n => (n > 12 ? 'About 30 x 25m' : 'About 25 x 20m'),
+    parts: n => {
+      const joker = n % 3;
+      if (joker === 2 || n < 9 || n > 16) return null;
+      const side = (n - joker) / 3;
+      return { text: `3 teams of ${side}${joker ? ' plus 1 joker' : ''} (two teams keep it, one team defends)`, uses: side * 3 + joker };
+    },
+    how: ['Two teams work together to keep the ball. The third team tries to win it.', 'If your team loses the ball, your team becomes the defenders.', '8 passes in a row = 1 point for both teams keeping it. Any joker helps them. Play 4 x 3 minutes.'],
+    say: ['What can you see before it comes?', 'Short if it’s on, long if it’s better.'], easier: 'Make the area bigger, or aim for 5 passes.', harder: 'Make the area smaller, or allow two touches.',
+    draw: { zones: [[25, 15, 270, 130]], a: [[50, 40], [95, 120], [200, 30]], c: [[150, 125], [250, 110], [270, 50]], b: [[120, 75], [165, 85], [205, 70]], lines: [[50, 40, 95, 120], [95, 120, 150, 125]] },
+  },
+  {
+    id: 'ends', slot: 'practice2', name: 'End to end', reasons: ['nooption', 'unsure'],
+    area: n => (n <= 10 ? 'About 30 x 20m' : n >= 17 ? 'About 50 x 40m' : 'About 40 x 30m'),
+    parts: (n, k) => {
+      const jokers = n % 2 ? 1 : 2, side = (n - 2 - jokers) / 2;
+      const ends = k >= 2 ? 'a keeper at each end' : k === 1 ? 'a keeper at one end and a player at the other' : 'a player at each end, taking turns';
+      return { text: `${side}v${side} plus ${plural(jokers, 'joker')}, with ${ends}`, uses: side * 2 + jokers + 2 };
+    },
+    how: ['Get the ball from one end player to the other. Jokers help the team on the ball.', 'Any way = 1 point. Using 3 or more players on the way = 3 points.', 'After a point, the other team starts with that end player. If you win the ball, play to either end, then go to the other. Play 4 x 3 minutes and change the jokers.'],
+    say: ['Who’s helping, left and right?', 'Forward if it’s on. If not, keep it.'], easier: 'Use more space.', harder: 'Use less space, or allow two touches.',
+    draw: { zones: [[35, 15, 250, 130]], c: [[18, 80], [302, 80], [160, 25], [160, 135]], a: [[75, 50], [110, 110], [180, 90], [230, 45]], b: [[95, 75], [140, 60], [200, 120], [250, 90]], lines: [[18, 80, 75, 50], [75, 50, 160, 25], [160, 25, 230, 45], [230, 45, 302, 80]] },
+  },
+  {
+    id: 'out', slot: 'practice2', name: 'Play out from the back', reasons: ['pressure'],
+    area: n => (n > 12 ? 'Half a pitch, 1 goal' : 'A smaller half pitch, 1 goal'),
+    parts: (n, k) => {
+      if (k < 1 || n > 16) return null;
+      const out = n - 1, press = out % 2 ? (out - 1) / 2 : out / 2 - 1, build = out - press;
+      return { text: `Keeper + ${build} build up, ${press} press`, uses: 1 + build + press };
+    },
+    how: ['Start each go with the keeper. The building team scores 1 point by dribbling or passing to a team-mate over the halfway line, under control.', 'If the pressing team win the ball, they have 10 seconds to score.', 'Swap players between teams after every 4 minutes. A second keeper takes turns in goal. Play 4 x 4 minutes, with short rests.'],
+    say: ['Spread out before the pass.', 'If they press, who’s free?'], easier: 'Pressers wait until the first pass is received.', harder: 'Move one more player to the pressing team.',
+    draw: { zones: [[15, 10, 290, 140]], goals: [5], c: [[28, 80]], a: [[75, 25], [75, 135], [125, 60], [140, 115], [215, 35]], b: [[110, 85], [165, 60], [175, 110], [230, 80]], lines: [[28, 80, 75, 25], [75, 25, 125, 60], [125, 60, 215, 35]] },
+  },
+  {
+    id: 'gates', slot: 'practice2', name: 'Pass through the gates', reasons: ['chose'],
+    area: n => (n > 12 ? 'About 40 x 35m' : 'About 30 x 25m'),
+    parts: n => {
+      if (n > 16) return null;
+      const t = evenTeams(n);
+      return { text: `${t.text}, with ${Math.floor(n / 2) + 1} cone gates. Keepers play outfield`, uses: t.uses };
+    },
+    how: ['Spread out gates about 2m wide. Teams attack any gate.', 'Pass through a gate to a team-mate = 1 point. You can’t use the same gate twice in a row.', 'Any joker helps the team on the ball. Play 4 x 3 minutes.'],
+    say: ['Which gate is free?', 'If it’s blocked, can you switch?'], easier: 'Add more gates, or make them wider.', harder: 'Make three passes before scoring.',
+    draw: { zones: [[20, 12, 280, 136]], gates: [[70, 45], [230, 45], [150, 80], [70, 120], [235, 118]], a: [[45, 80], [110, 40], [180, 110]], b: [[130, 120], [200, 65], [265, 85]], lines: [[110, 40, 45, 80]] },
+  },
+  {
+    id: 'bonus', slot: 'game', name: 'Pass bonus game', reasons: ['nooption', 'unsure', 'chose'],
+    area: n => (n >= 17 ? 'Half a pitch or bigger, 2 goals' : 'Half a pitch, 2 goals'),
+    parts: (n, k) => { const t = evenTeams(n); return { text: `${t.text}, including goalkeepers.${keeperNote(k)}`, uses: t.uses }; },
+    how: ['Normal rules. Any joker plays for the team with the ball.', 'Goal = 1. Goal after 3 or more passes in a row = 2. A long pass can count as one of the 3.', 'Two halves of 8 minutes. Stop only once or twice.'],
+    say: ['Two options for the player on the ball.', 'Well looked.'], easier: 'Make the pitch wider.', harder: 'Make the pitch smaller.',
+    draw: { zones: [[15, 10, 290, 140]], goals: [5, 305], a: [[30, 80], [85, 40], [90, 120], [150, 75], [215, 45]], b: [[290, 80], [235, 115], [240, 70], [175, 110], [125, 45]], lines: [[85, 40, 150, 75], [150, 75, 215, 45]] },
+  },
+  {
+    id: 'retreat', slot: 'game', name: 'Drop-back game', reasons: ['pressure'],
+    area: n => (n >= 17 ? 'Half a pitch or bigger, 2 goals' : 'Half a pitch, 2 goals'),
+    parts: (n, k) => { const t = evenTeams(n); return { text: `${t.text}, including goalkeepers.${keeperNote(k)}`, uses: t.uses }; },
+    how: ['Normal rules. Any joker plays for the team with the ball.', 'When a keeper has the ball, the other team drops back to halfway until the first pass is received.', 'Reach halfway with short passes = 1 bonus point. Two halves of 8 minutes.'],
+    say: ['Use the time you have.', 'Who’s helping, left and right?'], easier: 'Wait for the second pass before pressing.', harder: 'Press as soon as the first pass is played.',
+    draw: { zones: [[15, 10, 290, 140]], goals: [5, 305], halfway: true, a: [[30, 80], [80, 30], [80, 130], [130, 75]], b: [[290, 80], [180, 45], [185, 115], [225, 80]], lines: [[30, 80, 80, 30], [80, 30, 130, 75]] },
+  },
+  {
+    id: 'question', slot: 'finish', name: 'Stretch and one question', reasons: [],
+    area: () => 'Together in one place', parts: n => ({ text: `All ${n} together`, uses: n }),
+    how: ['Gentle walk and stretch.', 'Ask: “When did you have two passes on? What helped?” Let them answer, or show you.', 'Say one thing the whole team did well.'],
+    say: ['What helped today?', 'What would you like to try in the match?'], easier: 'Let players talk in pairs first.', harder: 'Ask them to show an example on the pitch.',
+  },
+];
+
+// SCENES. Movement for each activity, drawn over the starting layout above.
+// Each step is [caption, ball, moves]. "ball" is who receives it: 'a1', or ['a1', 'b1'] for two balls,
+// or a point such as [300, 80]. Leave it null to keep the ball. Moves are where players run to.
+const SCENES = {
+  build: [['Pass around your triangle', 'a1'], ['Pass, then move to a new spot', 'a2', { a1: [130, 30] }], ['Make the triangle again', 'a0', { a2: [180, 110] }], ['More players? Make another group', 'a1', { a0: [50, 70], a3: [235, 40], a4: [275, 85] }]],
+  moving: [['Two groups, one ball each', ['a1', 'b1']], ['Pass, then move', ['a2', 'b2'], { a1: [130, 35], b1: [250, 125] }], ['Keep your triangle', ['a0', 'b0'], { a2: [150, 110], b2: [290, 50], a0: [70, 80], b0: [215, 40] }], ['Look before it comes', ['a1', 'b1'], { a0: [60, 50], b0: [200, 70] }]],
+  follow: [['Pass to the next cone', 'a2', { a0: [155, 50] }], ['Follow your pass', 'a3', { a0: [160, 30], a2: [225, 100] }], ['Open your body before it comes', 'a1', { a2: [230, 120], a1: [90, 120], a3: [120, 130] }], ['Keep it moving', 'a0', { a3: [75, 135], a1: [145, 50] }]],
+  squares: [['Keep the ball', 'a1', { b0: [150, 50], b1: [175, 70] }], ['Move as the ball moves', 'a2', { b0: [185, 60], b1: [200, 90] }], ['Two short passes on, left and right', 'a4', { a1: [165, 24], b1: [205, 118] }], ['Between the two defenders: bonus', 'a0', { a4: [190, 138], b0: [150, 110] }]],
+  escape: [['The home team keeps it', 'a1', { b0: [120, 60] }], ['Two pressers come to win it', 'a3', { b1: [120, 104], b0: [128, 72] }], ['They win it', 'b1', { b1: [119, 112] }], ['Switch to the other square', 'b2', { b1: [185, 125], b0: [195, 75] }], ['The other team sends two to press', 'b3', { a1: [215, 75], a3: [225, 115] }]],
+  three: [['Two teams work together', 'a1', { b0: [100, 95] }], ['Keep it, away from the defenders', 'c0', { b0: [125, 105], b1: [170, 105] }], ['Short if it’s on, long if it’s better', 'c2', { b2: [230, 60] }], ['Find the free player', 'c1', { b2: [245, 85], a2: [215, 35] }]],
+  ends: [['Start at one end', 'a0'], ['Use the joker', 'c2', { b1: [150, 45] }], ['Forward if it’s on', 'a3', { a2: [205, 100], b3: [245, 70] }], ['End to end: 3 points', 'c1', { a3: [235, 50] }], ['Now the other team goes', 'b3', { b2: [215, 115] }]],
+  out: [['The keeper starts', 'a1', { b0: [95, 110] }], ['Spread out', 'c0', { a0: [85, 20] }], ['If they press, who is free?', 'a0', { b0: [85, 90] }], ['Play through', 'a2', { b1: [140, 70] }], ['Over halfway, under control', 'a4', { a4: [270, 35] }]],
+  gates: [['Teams attack any gate', 'a0', { b0: [105, 100] }], ['Pass through a gate: 1 point', 'a2', { a2: [82, 140], a0: [58, 95] }], ['That gate is blocked', null, { b0: [95, 118], b1: [165, 80] }], ['Switch to another gate', 'a1', { a1: [130, 60], b2: [230, 70] }], ['Find the free one', 'a2', { a2: [180, 98], b1: [170, 55] }]],
+  bonus: [['Build with short passes: 1', 'a1'], ['2', 'a3', { a3: [155, 75], b3: [165, 100] }], ['3 passes', 'a4', { a4: [230, 45] }], ['Goal: 2 points', [309, 68]]],
+  retreat: [['The keeper has it: drop back to halfway', 'a0', { b1: [200, 45], b2: [205, 115] }], ['Wait for the first pass', 'a1', { a1: [75, 30] }], ['Now you can press', 'a3', { b1: [165, 50], a3: [135, 80] }], ['Short passes to halfway: bonus point', 'a2', { a2: [165, 125], b2: [195, 120] }]],
+};
+const START_BALL = { moving: ['a0', 'b0'], ends: ['c0'], out: ['c0'], gates: ['a1'], retreat: ['a0'] };
+
+// UNDERSTANDING WHAT THE COACH SAYS. Simple word matching on this device. No AI.
+const HEAR = [
+  ['long', /\b(?:long balls?|(?:kick|play|hit|go|went|put|send|sent|clear)\w* (?:\w+ ){0,3}long|too long|long too (?:much|often)|hoof\w*|boot(?:ed|ing)|launch\w*|lump\w*|short pass\w*|passing|triangles?|keep(?:ing)? (?:the ball|possession|hold)|possession)\b/g],
+  ['chances', /\b(?:chances?|creat(?:e|ed|ing)|scor(?:e|ed|ing)|final (?:ball|pass)|finishing|attack\w*)\b/g],
+  ['back', /\b(?:track(?:ed|ing)? back|g[eo]t(?:ting)? back|slow to (?:react|recover)|recover\w*|transitions?|counter[ -]?attack\w*)\b/g],
+  ['shape', /\b(?:shape|positions?|out of position|gaps?|bunch\w*|formation|follow(?:ed|ing) the ball)\b/g],
+  ['fit', /\b(?:fit|unfit|fitness|tired|stamina|knackered|out of breath|faded)\b/g],
+];
+const PROBLEM_NAMES = { long: 'We kept kicking it long', chances: COMING[0], back: COMING[1], shape: COMING[2], fit: COMING[3] };
+const HEAR_WHY = [
+  ['nooption', /\b(?:no ?one|nobody|no options?|no support|too far (?:away|apart)|isolated|on (?:his|her|their) own)\b/],
+  ['pressure', /\b(?:press|pressed|pressing|pressure|pressured|closed down|rushed|panick\w*)\b/],
+  ['chose', /\b(?:told|shout\w*|chose|choosing|habit|instinct)\b/],
+];
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+
+function understand(text) {
+  const x = text.toLowerCase().replace(/[’']/g, '').replace(new RegExp(`\\b(${WORDS.join('|')})\\b(?! (?:was|were) (?:close|near|there|free))`, 'g'), w => WORDS.indexOf(w));
+  const found = {};
+  const k = x.match(/\b(\d+|no|a) (?:goal)?(?:keepers?|ies?)\b/) || x.match(/\b(\d+|no) goalies?\b/);
+  if (k) found.k = k[1] === 'no' ? 0 : k[1] === 'a' ? 1 : Math.min(2, Number(k[1]));
+  const n = x.match(/\b(\d{1,2}) (?:of (?:them|us) |confirmed |available )?(?:players?|kids|children|lads|girls|boys|coming|confirmed|available|training|turning up|in total)\b/) || x.match(/\b(?:got|have|having|expecting|with|only) (\d{1,2})\b(?! (?:goal|keeper|goals|nil|minutes|chances|days))/);
+  if (n) found.n = Number(n[1]);
+  const scores = HEAR.map(([id, re]) => { const m = [...x.matchAll(re)]; return { id, hits: m.length, at: m[0]?.index }; }).filter(s => s.hits);
+  scores.sort((p, q) => q.hits - p.hits || p.at - q.at);
+  found.problem = scores[0]?.id;
+  found.reason = HEAR_WHY.find(([, re]) => re.test(x))?.[0];
+  if (/\b(?:beginners?|basic level|needs? support|low level|new to (?:football|the game))\b/.test(x)) found.level = 'support';
+  else if (/\b(?:challenge|stretch|advanced|strong group)\b/.test(x)) found.level = 'stretch';
+  return found;
+}
+
+// Activities in a slot that work for this number, with the ones that suit the reason first.
+function fitting(slot, n, k, reason) {
+  const list = ACTIVITIES.filter(a => a.slot === slot && a.parts(n, k));
+  return [...list.filter(a => a.reasons.includes(reason)), ...list.filter(a => !a.reasons.includes(reason))];
+}
+</script>
+
+<script>
+// APP. Choices are kept in memory only.
+const s = { n: 14, k: 2, problem: '', reason: '', level: 'right', picks: null, note: '', heard: [] };
+const NOTE_KEY = 'next-session-note';
+const noteStore = {
+  get() { try { return localStorage.getItem(NOTE_KEY) || ''; } catch { return ''; } },
+  set(text) { try { localStorage.setItem(NOTE_KEY, text); return true; } catch { return false; } },
+  clear() { try { localStorage.removeItem(NOTE_KEY); } catch { /* nothing was stored */ } },
+};
+let stopAll = () => {}; // stops any animation or microphone on the current screen
+const view = document.getElementById('view');
+const home = document.getElementById('home');
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [key, v] of Object.entries(props || {})) {
+    if (v === false || v == null) continue;
+    if (key.startsWith('on')) el.addEventListener(key.slice(2), v);
+    else if (key === 'checked' || key === 'value') el[key] = v;
+    else el.setAttribute(key, v === true ? '' : v);
+  }
+  el.append(...kids.flat(Infinity).filter(x => x || x === 0));
+  return el;
+}
+const button = (text, onclick, props) => h('button', { type: 'button', onclick, ...props }, text);
+const byId = id => ACTIVITIES.find(a => a.id === id);
+const problem = () => PROBLEMS.find(p => p.id === s.problem);
+
+function radios(name, legend, options, value, onpick, row) {
+  return h('fieldset', { id: `f-${name}` }, h('legend', {}, legend),
+    h('div', { class: row ? 'opts row' : 'opts' }, options.map(([id, label]) => h('label', { class: 'opt' },
+      h('input', { type: 'radio', name, value: id, checked: String(id) === String(value), onchange: () => onpick(id) }), h('span', {}, label)))));
+}
+
+// The plus and minus buttons stay focusable at the limits, so focus is never lost.
+function stepper(onchange) {
+  const out = h('output', { 'aria-live': 'off', 'aria-label': 'Players confirmed' }, String(s.n));
+  const less = button('−', () => set(s.n - 1), { 'aria-label': 'One fewer player' });
+  const more = button('+', () => set(s.n + 1), { 'aria-label': 'One more player' });
+  const limits = () => { less.setAttribute('aria-disabled', s.n <= MIN); more.setAttribute('aria-disabled', s.n >= MAX); };
+  function set(n) {
+    if (n < MIN || n > MAX) return;
+    s.n = n; out.textContent = String(n); limits(); onchange();
+  }
+  limits();
+  return h('div', { class: 'stepper', role: 'group', 'aria-label': 'Players confirmed' }, less, out, more);
+}
+
+function filterText() {
+  const total = ACTIVITIES.length, fit = ACTIVITIES.filter(a => a.parts(s.n, s.k)).length;
+  return `${fit} of ${total} activities work for ${s.n} players${s.k ? `, including ${plural(s.k, 'keeper')}` : ', with no keepers'}.`;
+}
+
+function show(title, kids, moveFocus) {
+  const heading = h('h1', { tabindex: '-1' }, title);
+  view.replaceChildren(heading, ...kids.flat(Infinity).filter(Boolean));
+  document.title = `${title} | Next Session`;
+  scrollTo(0, 0);
+  if (moveFocus) heading.focus({ preventScroll: true });
+}
+
+// Home screen picture. Drawn for this app, and decorative, so screen readers skip it.
+const HERO = `<svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16293d"/><stop offset=".75" stop-color="#3d6480"/><stop offset="1" stop-color="#e9b872"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="shade" cx=".38" cy=".32" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+<clipPath id="round"><circle r="56"/></clipPath></defs>
+<rect width="800" height="152" fill="url(#sky)"/>
+<path d="M0 152V118q30-22 60-4 34-26 70 0 40-20 74 2 36-24 70 0 30-16 56 4 44-22 80-2 40-20 70 0 36-24 76 0 34-20 70 2 40-26 82-2 30-18 92 0V152Z" fill="#14303a"/>
+<g transform="translate(120 42) scale(0.75)"><circle r="95" fill="url(#glow)"/><path d="M0 0V150" stroke="#0d151c" stroke-width="6"/><rect x="-26" y="-17" width="52" height="29" rx="4" fill="#0d151c"/><circle cx="-18" cy="-8" r="4.5" fill="#fff"/><circle cx="-18" cy="4" r="4.5" fill="#fff"/><circle cx="-6" cy="-8" r="4.5" fill="#fff"/><circle cx="-6" cy="4" r="4.5" fill="#fff"/><circle cx="6" cy="-8" r="4.5" fill="#fff"/><circle cx="6" cy="4" r="4.5" fill="#fff"/><circle cx="18" cy="-8" r="4.5" fill="#fff"/><circle cx="18" cy="4" r="4.5" fill="#fff"/></g><g transform="translate(680 42) scale(0.75)"><circle r="95" fill="url(#glow)"/><path d="M0 0V150" stroke="#0d151c" stroke-width="6"/><rect x="-26" y="-17" width="52" height="29" rx="4" fill="#0d151c"/><circle cx="-18" cy="-8" r="4.5" fill="#fff"/><circle cx="-18" cy="4" r="4.5" fill="#fff"/><circle cx="-6" cy="-8" r="4.5" fill="#fff"/><circle cx="-6" cy="4" r="4.5" fill="#fff"/><circle cx="6" cy="-8" r="4.5" fill="#fff"/><circle cx="6" cy="4" r="4.5" fill="#fff"/><circle cx="18" cy="-8" r="4.5" fill="#fff"/><circle cx="18" cy="4" r="4.5" fill="#fff"/></g>
+<rect y="150" width="800" height="190" fill="#277a40"/><path d="M182 150H209L-464 340H-588Z" fill="#2f8a4a"/><path d="M236 150H264L-218 340H-341Z" fill="#2f8a4a"/><path d="M291 150H318L30 340H-94Z" fill="#2f8a4a"/><path d="M345 150H373L276 340H153Z" fill="#2f8a4a"/><path d="M400 150H427L524 340H400Z" fill="#2f8a4a"/><path d="M455 150H482L770 340H647Z" fill="#2f8a4a"/><path d="M509 150H536L1018 340H894Z" fill="#2f8a4a"/><path d="M564 150H591L1264 340H1141Z" fill="#2f8a4a"/><path d="M618 150H646L1512 340H1388Z" fill="#2f8a4a"/>
+<g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"><path d="M0 152H800"/><path d="M270 152 226 196H574L530 152"/></g>
+<g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"><path d="M344 104V152" /><path d="M358 104V152" /><path d="M372 104V152" /><path d="M386 104V152" /><path d="M400 104V152" /><path d="M414 104V152" /><path d="M428 104V152" /><path d="M442 104V152" /><path d="M456 104V152" /><path d="M330 116H470"/><path d="M330 128H470"/><path d="M330 140H470"/></g><path d="M330 152V104H470V152" fill="none" stroke="#fff" stroke-width="5"/>
+<path d="M190 268 400 196 622 252Z" fill="none" stroke="#e4f222" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"/>
+<g transform="translate(190 272) scale(1)"><ellipse cx="0" cy="3" rx="30" ry="7" fill="#12351f" opacity=".5"/><path d="M-24 0 -7-30H7L24 0Z" fill="#f97316"/><path d="M-18-11-13-20H13L18-11Z" fill="#fff"/></g><g transform="translate(400 200) scale(0.62)"><ellipse cx="0" cy="3" rx="30" ry="7" fill="#12351f" opacity=".5"/><path d="M-24 0 -7-30H7L24 0Z" fill="#f97316"/><path d="M-18-11-13-20H13L18-11Z" fill="#fff"/></g><g transform="translate(622 256) scale(0.9)"><ellipse cx="0" cy="3" rx="30" ry="7" fill="#12351f" opacity=".5"/><path d="M-24 0 -7-30H7L24 0Z" fill="#f97316"/><path d="M-18-11-13-20H13L18-11Z" fill="#fff"/></g>
+<ellipse cx="412" cy="318" rx="58" ry="10" fill="#12351f" opacity=".55"/>
+<g transform="translate(405 264) rotate(14)"><circle r="56" fill="#fff"/><g clip-path="url(#round)"><polygon points="0.0,-21.0 20.0,-6.5 12.3,17.0 -12.3,17.0 -20.0,-6.5" fill="#1b2733"/><path d="M0.0 -21.0L0.0 -39.0" stroke="#1b2733" stroke-width="3"/><polygon points="0.0,-39.0 -19.5,-48.2 -21.6,-66.6 21.6,-66.6 19.5,-48.2" fill="#1b2733"/><path d="M19.5 -48.2L39.8 -33.4" stroke="#1b2733" stroke-width="3"/><path d="M20.0 -6.5L37.1 -12.1" stroke="#1b2733" stroke-width="3"/><polygon points="37.1,-12.1 39.8,-33.4 56.6,-41.1 70.0,0.0 51.9,3.6" fill="#1b2733"/><path d="M51.9 3.6L44.1 27.6" stroke="#1b2733" stroke-width="3"/><path d="M12.3 17.0L22.9 31.6" stroke="#1b2733" stroke-width="3"/><polygon points="22.9,31.6 44.1,27.6 56.6,41.1 21.6,66.6 12.6,50.5" fill="#1b2733"/><path d="M12.6 50.5L-12.6 50.5" stroke="#1b2733" stroke-width="3"/><path d="M-12.3 17.0L-22.9 31.6" stroke="#1b2733" stroke-width="3"/><polygon points="-22.9,31.6 -12.6,50.5 -21.6,66.6 -56.6,41.1 -44.1,27.6" fill="#1b2733"/><path d="M-44.1 27.6L-51.9 3.6" stroke="#1b2733" stroke-width="3"/><path d="M-20.0 -6.5L-37.1 -12.1" stroke="#1b2733" stroke-width="3"/><polygon points="-37.1,-12.1 -51.9,3.6 -70.0,0.0 -56.6,-41.1 -39.8,-33.4" fill="#1b2733"/><path d="M-39.8 -33.4L-19.5 -48.2" stroke="#1b2733" stroke-width="3"/></g><circle r="56" fill="url(#shade)"/><circle r="56" fill="none" stroke="#1b2733" stroke-width="3"/></g>
+</svg>`;
+
+// Fixed markup: a microphone, and a square to stop.
+const MIC_ICON = `<svg class="talk" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor" stroke="none"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7"/></svg>
+<svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>`;
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_HELP = {
+  'not-allowed': 'The microphone is blocked. Allow it in your browser settings, or type below.',
+  'service-not-allowed': 'Speech isn’t available here. Use the microphone on your phone’s keyboard, or type below.',
+  'no-speech': 'We didn’t hear anything. Try again, or type below.',
+  network: 'Speech needs an internet connection. You can type below.',
+  'audio-capture': 'No microphone was found. You can type below.',
+};
+
+function showStart(moveFocus) {
+  stopAll();
+  home.hidden = true;
+  const status = h('p', { class: 'status', role: 'status' });
+  const box = h('textarea', { id: 'note', class: 'short', maxlength: 1000, value: s.note, oninput: e => { s.note = e.target.value; } });
+  const err = h('p', { class: 'error', role: 'alert' });
+  let rec = null, closed = false;
+  const mic = Speech && button('', () => {
+    if (rec) { rec.stop(); return; }
+    const before = s.note.trim();
+    let failed = false;
+    closed = false;
+    rec = new Speech();
+    rec.lang = 'en-GB'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = e => {
+      s.note = [before, [...e.results].map(r => r[0].transcript.trim()).join(' ')].filter(Boolean).join(' ').slice(0, 1000);
+      box.value = s.note;
+    };
+    rec.onerror = e => { failed = true; if (closed) return; reveal('Type what you want to work on'); status.textContent = MIC_HELP[e.error] || 'The microphone stopped. Try again, or type below.'; };
+    rec.onend = () => {
+      rec = null; mic.setAttribute('aria-pressed', 'false');
+      if (!closed && !failed) {
+        status.textContent = s.note.trim() ? 'Stopped. Check the words below.' : MIC_HELP['no-speech'];
+        reveal(s.note.trim() ? 'Check what we heard' : 'Type what you want to work on');
+      }
+    };
+    try {
+      rec.start(); mic.setAttribute('aria-pressed', 'true'); status.textContent = 'Listening. Tap the square to stop.';
+    } catch { rec = null; status.textContent = MIC_HELP['service-not-allowed']; reveal('Type what you want to work on'); }
+  }, { class: 'mic main', 'aria-pressed': 'false', 'aria-label': 'Tap and talk' });
+  if (mic) mic.innerHTML = MIC_ICON;
+  stopAll = () => { if (rec) rec.abort(); };
+
+  // The words stay hidden until talking has finished, the microphone fails, or the coach chooses to type.
+  const label = h('label', { for: 'note', class: 'label' });
+  // Closing keeps the words, so reopening brings them back.
+  const close = button('×', () => {
+    closed = true;
+    if (rec) rec.stop();
+    words.hidden = true; typeInstead.hidden = false;
+    err.textContent = ''; status.textContent = '';
+    typeInstead.focus();
+  }, { class: 'close', 'aria-label': 'Close' });
+  const words = h('div', { hidden: true },
+    h('div', { class: 'words-top' }, label, close),
+    box, err,
+    h('div', { class: 'actions' },
+      button('Make my plan', () => {
+        if (!s.note.trim()) { err.textContent = 'Say or type what you want to work on, or choose from a list.'; box.focus(); return; }
+        read();
+      }, { class: 'main' }),
+      button('Save for later', () => {
+        if (!s.note.trim()) { err.textContent = 'Say or type something to save first.'; box.focus(); return; }
+        err.textContent = '';
+        status.textContent = noteStore.set(s.note.trim()) ? 'Saved on this device. It’ll be here when you come back.' : 'This browser won’t let us save. Copy your note somewhere safe.';
+        status.scrollIntoView({ block: 'center' });
+      })));
+  const typeInstead = button('Type instead', () => { if (rec) rec.stop(); reveal(s.note.trim() ? 'Check your words' : 'Type what you want to work on'); box.focus(); });
+  function reveal(text) { label.textContent = text; words.hidden = false; typeInstead.hidden = true; }
+  if (s.note.trim()) reveal('Check your words'); else if (!Speech) reveal('Type what you want to work on');
+
+  const saved = noteStore.get();
+  show('Plan your next training session', [
+    h('p', {}, 'Areas of improvement'),
+    saved && h('div', { class: 'heard' }, h('p', {}, h('strong', {}, 'Your saved note: '), saved),
+      h('div', { class: 'actions' }, button('Plan from this note', () => { s.note = saved; read(); }, { class: 'main' }),
+        button('Delete this note', () => { noteStore.clear(); showStart(true); }))),
+    mic,
+    !mic && h('p', { class: 'soft' }, 'Your browser has no voice button. Tap the box, then use the microphone on your phone’s keyboard. Please don’t use players’ names.'),
+    status,
+    words,
+    h('div', { class: 'minor' }, typeInstead,
+      button('Choose from a list instead', () => { s.heard = []; go('setup'); })),
+  ], moveFocus);
+  const hero = h('div', { class: 'hero' });
+  hero.innerHTML = HERO;
+  // Two columns: the title and line of text, then the microphone.
+  const heading = view.querySelector('h1');
+  const intro = h('div', { class: 'intro' }, h('div', {}, heading, heading.nextElementSibling), mic);
+  view.prepend(hero, intro);
+  if (moveFocus) heading.focus({ preventScroll: true }); // moving the heading drops its focus
+}
+
+// Fills in the choices from what the coach said. They always check them on the next screen.
+function read() {
+  const f = understand(s.note);
+  s.heard = []; s.problem = ''; s.reason = '';
+  if (f.n >= MIN && f.n <= MAX) { s.n = f.n; s.heard.push(`${f.n} players.`); }
+  else if (f.n) s.heard.push(`You said ${f.n} players. We can plan for ${MIN} to ${MAX}, so please set the number.`);
+  else s.heard.push('We didn’t hear how many players. Please set the number.');
+  if (f.k != null) { s.k = f.k; s.heard.push(f.k === 2 ? '2 or more keepers.' : `${plural(f.k, 'keeper')}.`); }
+  if (PROBLEMS.some(p => p.id === f.problem)) {
+    s.problem = f.problem; s.reason = f.reason || 'unsure';
+    s.heard.push(`Match problem: ${PROBLEM_NAMES[f.problem]}.`, `Reason: ${problem().reasons.find(r => r[0] === s.reason)[1].toLowerCase()}.`);
+  } else if (f.problem) s.heard.push(`It sounds like “${PROBLEM_NAMES[f.problem]}”. That plan isn’t ready yet.`);
+  else s.heard.push('We couldn’t tell the match problem. Please choose it.');
+  if (f.level) { s.level = f.level; s.heard.push(`Level: ${LEVELS.find(l => l[0] === f.level)[1].toLowerCase()}.`); }
+  go('setup');
+}
+
+function go(name) {
+  history.pushState({ name }, '');
+  if (name === 'setup') showSetup(true); else showPlan(true);
+}
+
+function showSetup(moveFocus) {
+  stopAll(); stopAll = () => {};
+  home.hidden = false;
+  const count = h('p', { class: 'soft', role: 'status' }, filterText());
+  const refresh = () => { count.textContent = filterText(); };
+  const reasons = h('div');
+  const drawReasons = () => {
+    const p = problem();
+    reasons.replaceChildren(...(p ? [radios('reason', 'Why might that be?', p.reasons, s.reason, v => { s.reason = v; })] : []));
+  };
+  drawReasons();
+  const err = h('p', { class: 'error', role: 'alert' });
+  const need = (message, id) => {
+    const field = document.getElementById(id);
+    field.before(err); err.textContent = message;
+    field.querySelector('input').focus({ preventScroll: true });
+    err.scrollIntoView({ block: 'center' });
+  };
+  show('Check your choices', [
+    s.heard.length > 0 ? h('div', { class: 'heard' }, h('p', {}, h('strong', {}, 'Here’s what we understood')), h('ul', {}, s.heard.map(t => h('li', {}, t)))) : null,
+    h('fieldset', {}, h('legend', {}, 'How many players are confirmed?'), stepper(refresh),
+      h('p', { class: 'soft' }, 'Between 8 and 20, including keepers.')),
+    radios('keepers', 'How many are keepers?', [[0, '0'], [1, '1'], [2, '2 or more']], s.k, v => { s.k = v; refresh(); }, true),
+    count,
+    radios('problem', 'What went wrong in the match?', PROBLEMS.map(p => [p.id, p.label]), s.problem, v => { s.problem = v; drawReasons(); }),
+    h('details', {}, h('summary', {}, 'Not ready yet'), h('ul', {}, COMING.map(c => h('li', {}, c)))),
+    reasons,
+    radios('level', 'What level is the team?', LEVELS, s.level, v => { s.level = v; }),
+    err,
+    h('div', { class: 'actions' }, button('Get my session', () => {
+      if (!s.problem) return need('Choose what went wrong in the match.', 'f-problem');
+      if (!s.reason) return need('Choose why it might have happened.', 'f-reason');
+      s.picks = Object.fromEntries(SLOTS.map(([slot]) => [slot, fitting(slot, s.n, s.k, s.reason)[0].id]));
+      go('plan');
+    }, { class: 'main' }), button('Back', () => history.back())),
+  ], moveFocus);
+}
+
+// If the number changes, keep activities that still fit and replace the rest.
+function refit() {
+  const changes = [];
+  for (const [slot, label] of SLOTS) {
+    const old = byId(s.picks[slot]);
+    if (old.parts(s.n, s.k)) continue;
+    const next = fitting(slot, s.n, s.k, s.reason)[0];
+    s.picks[slot] = next.id;
+    changes.push(`${label}: “${old.name}” doesn’t work for ${s.n}, so it’s now “${next.name}”.`);
+  }
+  return changes;
+}
+
+// ANIMATION. Drawn on a canvas.
+const TITLE_MS = 2200, MOVE_MS = 1500, HOLD_MS = 900, END_MS = 1000;
+const ease = x => (x < 0.5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2);
+
+// Works out where every player and ball is at the end of each step.
+function frames(a) {
+  const pos = {};
+  for (const team of ['a', 'b', 'c']) (a.draw?.[team] || []).forEach(([x, y], i) => { pos[team + i] = [x, y]; });
+  const list = [{ pos, balls: a.draw ? (START_BALL[a.id] || ['a0']) : [], caption: '' }];
+  for (const [caption, ball, moves] of SCENES[a.id] || []) {
+    const last = list.at(-1);
+    const next = ball == null ? last.balls : Array.isArray(ball) && typeof ball[0] === 'string' ? ball : [ball];
+    list.push({ pos: { ...last.pos, ...moves }, balls: next, caption });
+  }
+  return list;
+}
+const steps = a => (SCENES[a.id] || []).length;
+const lengthOf = a => TITLE_MS + steps(a) * (MOVE_MS + HOLD_MS) + END_MS;
+const at = (frame, ball) => (typeof ball === 'string' ? [frame.pos[ball][0] + 9, frame.pos[ball][1] + 7] : ball);
+
+function fitText(c, text, x, y, size, width, weight = 700) {
+  do { c.font = `${weight} ${size}px "Helvetica Neue", "Segoe UI", sans-serif`; size -= 1; } while (c.measureText(text).width > width && size > 12);
+  c.fillText(text, x, y);
+}
+
+function drawFrame(canvas, a, ms, label) {
+  const c = canvas.getContext('2d');
+  c.setTransform(canvas.width / 1280, 0, 0, canvas.height / 720, 0, 0);
+  c.fillStyle = '#1b2733'; c.fillRect(0, 0, 1280, 720);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const text = a.parts(s.n, s.k).text;
+  if (ms < TITLE_MS || !a.draw) {
+    c.fillStyle = '#e4f222'; fitText(c, label, 640, 190, 40, 1160);
+    c.fillStyle = '#fff'; fitText(c, a.name, 640, 310, 84, 1160, 800);
+    fitText(c, text, 640, 440, 48, 1160); fitText(c, a.area(s.n), 640, 530, 36, 1160, 400);
+    return;
+  }
+  const list = frames(a);
+  const run = Math.min(ms - TITLE_MS, steps(a) * (MOVE_MS + HOLD_MS) - 1);
+  const i = Math.floor(run / (MOVE_MS + HOLD_MS)), from = list[i], to = list[i + 1];
+  const p = ease(Math.min(1, (run % (MOVE_MS + HOLD_MS)) / MOVE_MS));
+  const mix = (u, v) => [u[0] + (v[0] - u[0]) * p, u[1] + (v[1] - u[1]) * p];
+  c.fillStyle = '#e4f222'; c.textAlign = 'left'; fitText(c, a.name, 40, 45, 50, 640);
+  c.fillStyle = '#fff'; c.textAlign = 'right'; fitText(c, text.split(/, | \(/)[0], 1240, 45, 46, 520);
+  c.fillStyle = '#dcead3'; c.fillRect(0, 88, 1280, 532);
+  c.textAlign = 'center'; c.fillStyle = '#fff'; fitText(c, to.caption, 640, 670, 62, 1220);
+  c.save(); c.translate(114, 90); c.scale(3.29, 3.29);
+  c.strokeStyle = '#15181c'; c.lineWidth = 1.5;
+  for (const z of a.draw.zones || []) c.strokeRect(...z);
+  for (const x of a.draw.goals || []) { c.fillStyle = '#fff'; c.fillRect(x, 62, 10, 36); c.strokeRect(x, 62, 10, 36); }
+  if (a.draw.halfway) { c.setLineDash([6, 5]); c.beginPath(); c.moveTo(160, 10); c.lineTo(160, 150); c.stroke(); c.setLineDash([]); }
+  for (const [x, y] of a.draw.gates || []) for (const o of [-11, 11]) { c.fillStyle = '#c2410c'; c.beginPath(); c.moveTo(x + o, y - 6); c.lineTo(x + o + 5, y + 4); c.lineTo(x + o - 5, y + 4); c.fill(); }
+  // Where the ball and runners are heading
+  c.setLineDash([3, 4]); c.lineWidth = 1.2;
+  to.balls.forEach((ball, b) => { if (ball !== from.balls[b]) { c.beginPath(); c.moveTo(...at(from, from.balls[b])); c.lineTo(...at(to, ball)); c.stroke(); } });
+  c.setLineDash([]);
+  for (const id of Object.keys(from.pos)) {
+    const [x, y] = mix(from.pos[id], to.pos[id]);
+    c.beginPath(); c.lineWidth = 2; c.strokeStyle = '#15181c';
+    if (id[0] === 'a') { c.arc(x, y, 8, 0, 7); c.fillStyle = '#1b2733'; } else if (id[0] === 'b') { c.rect(x - 7, y - 7, 14, 14); c.fillStyle = '#fff'; } else { c.moveTo(x, y - 10); c.lineTo(x + 10, y); c.lineTo(x, y + 10); c.lineTo(x - 10, y); c.closePath(); c.fillStyle = '#e4f222'; }
+    c.fill(); c.stroke();
+  }
+  to.balls.forEach((ball, b) => {
+    const [x, y] = mix(at(from, from.balls[b]), at(to, ball));
+    c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#15181c'; c.stroke();
+  });
+  c.restore();
+}
+
+// A play list is one activity, or the whole session.
+function playlist(acts) {
+  const total = acts.reduce((sum, [a]) => sum + lengthOf(a), 0);
+  return { total, draw(canvas, ms) {
+    let left = ms;
+    for (const [a, label] of acts) { if (left < lengthOf(a) || a === acts.at(-1)[0]) return drawFrame(canvas, a, left, label); left -= lengthOf(a); }
+  } };
+}
+
+function newCanvas(label, width) {
+  return h('canvas', { width, height: width * 9 / 16, role: 'img', 'aria-label': label });
+}
+
+// Fixed markup: a play triangle, and pause bars.
+const PLAY_ICON = `<span class="disc"><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5Z" fill="currentColor"/></svg><svg class="halt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6ZM13.5 4H18v16h-4.5Z" fill="currentColor"/></svg></span>`;
+
+// Puts one button over the whole video, so tapping anywhere on it plays or pauses.
+function player(canvas, getList, name) {
+  let raf = 0, pos = 0, last = 0;
+  const btn = button('', () => { if (raf) pause(); else play(); }, { class: 'over' });
+  btn.innerHTML = PLAY_ICON;
+  function mark(playing) { btn.classList.toggle('playing', playing); btn.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'}: ${name}`); }
+  mark(false);
+  function pause() { cancelAnimationFrame(raf); raf = 0; mark(false); }
+  function play() {
+    stopAll(); stopAll = pause;
+    const list = getList();
+    if (pos >= list.total) pos = 0;
+    last = performance.now(); mark(true);
+    const tick = now => {
+      pos += Math.max(0, now - last); last = now;
+      list.draw(canvas, Math.min(pos, list.total));
+      if (pos >= list.total) pause(); else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  return h('figure', { class: 'video' }, canvas, btn);
+}
+
+function nearby(a) {
+  return [-2, -1, 1, 2].map(step => s.n + step).filter(n => n >= MIN && n <= MAX).map(n => {
+    const p = a.parts(n, s.k);
+    if (p) return `${n}: ${p.text}`;
+    const other = fitting(a.slot, n, s.k, s.reason)[0];
+    return `${n}: change to “${other.name}”, ${other.parts(n, s.k).text}`;
+  });
+}
+
+const FIRST = 'check the pitch, goals, equipment and weather. Anyone injured or unwell sits out. Drinks between parts.';
+const kit = () => `${Math.ceil(s.n / 2)} balls, about 24 cones, 3 bib colours and 2 goals.`;
+const levelTip = a => (s.level === 'support' ? `Start easier: ${a.easier}` : s.level === 'stretch' ? `Start harder: ${a.harder}` : '');
+
+function messageText() {
+  let at = 0;
+  const blocks = SLOTS.map(([slot, label, mins]) => {
+    const a = byId(s.picks[slot]), from = at; at += mins;
+    return [`*${label.toUpperCase()}: ${a.name}* (${from}-${at} min)`, `Players: ${a.parts(s.n, s.k).text}`, `Area: ${a.area(s.n)}`, ...a.how, levelTip(a), `Say: ${a.say.map(x => `“${x}”`).join(' ')}`].filter(Boolean).join('\n');
+  });
+  return [`*TRAINING: ${problem().focus.toUpperCase()}*\n90 minutes, ${s.n} players`, `*Why:* ${problem().why}`,
+    `*Kit:* ${kit()}`, `*First:* ${FIRST}`, ...blocks].join('\n\n');
+}
+
+async function copy(text, box, status) {
+  let done = false;
+  try { await navigator.clipboard.writeText(text); done = true; } catch {
+    box.closest('details').open = true; box.focus(); box.select();
+    try { done = document.execCommand('copy'); } catch { /* the message is selected, so it can be copied by hand */ }
+  }
+  status.textContent = done ? 'Copied. Paste it into your coaches’ chat.' : 'The message is selected below. Copy it from there.';
+}
+
+function showPlan(moveFocus, note = '') {
+  home.hidden = false;
+  stopAll(); stopAll = () => {};
+  const status = h('div', { class: 'status', role: 'status' });
+  const list = h('div');
+  const whole = newCanvas('Animation of the whole session. Written instructions are under each activity.', 960);
+  const wholeList = () => playlist(SLOTS.map(([slot, label, mins]) => [byId(s.picks[slot]), `${label}, ${mins} minutes`]));
+  const media = h('div');
+  const box = h('textarea', { id: 'msg', readonly: true });
+  const shareStatus = h('p', { class: 'status', role: 'status' });
+
+  function draw() {
+    stopAll(); stopAll = () => {};
+    wholeList().draw(whole, TITLE_MS);
+    media.replaceChildren(player(whole, wholeList, 'whole session'));
+    let at = 0;
+    list.replaceChildren(...SLOTS.map(([slot, label, mins]) => {
+      const a = byId(s.picks[slot]), options = fitting(slot, s.n, s.k, s.reason), from = at; at += mins;
+      return h('section', { class: 'act', 'aria-labelledby': `h-${slot}` },
+        h('p', { class: 'time' }, `${label}, ${from} to ${at} minutes`),
+        h('h2', { id: `h-${slot}`, tabindex: '-1' }, a.name),
+        h('p', { class: 'groups' }, a.parts(s.n, s.k).text),
+        a.draw && (() => {
+          const canvas = newCanvas(`Animation of ${a.name}. Written instructions are below.`, 960);
+          drawFrame(canvas, a, TITLE_MS, label);
+          return player(canvas, () => playlist([[a, `${label}, ${mins} minutes`]]), a.name);
+        })(),
+        levelTip(a) && h('p', { class: 'start' }, levelTip(a)),
+        h('p', {}, h('strong', {}, 'Say: '), a.say.map(x => `“${x}”`).join(' ')),
+        h('details', {}, h('summary', {}, 'Written instructions'),
+          h('p', {}, h('strong', {}, 'Area: '), a.area(s.n)),
+          h('ul', {}, a.how.map(t => h('li', {}, t))),
+          h('p', {}, h('strong', {}, 'Easier: '), a.easier), h('p', {}, h('strong', {}, 'Harder: '), a.harder),
+          h('p', {}, h('strong', {}, 'If the numbers change: ')), h('ul', {}, nearby(a).map(t => h('li', {}, t)))),
+        options.length > 1 && button('Swap this activity', () => {
+          const i = options.findIndex(o => o.id === a.id);
+          s.picks[slot] = options[(i + 1) % options.length].id;
+          draw(); document.getElementById(`h-${slot}`).focus();
+        }, { class: 'swap', 'aria-label': `Swap this activity: ${a.name}` }));
+    }));
+    box.value = messageText();
+    shareStatus.textContent = '';
+    count.textContent = filterText();
+    kitLine.replaceChildren(h('strong', {}, 'Kit: '), kit());
+  }
+
+  const count = h('p', { class: 'soft' });
+  const kitLine = h('p');
+  status.textContent = note;
+  draw();
+  show(problem().focus, [
+    h('p', {}, problem().why),
+    h('div', { class: 'bar' }, h('p', { class: 'label' }, 'Players confirmed'),
+      stepper(() => {
+        const changes = refit();
+        draw();
+        status.textContent = changes.length ? changes.join(' ') : `Groups updated for ${s.n} players.`;
+      }), count),
+    status,
+    h('h2', {}, 'Watch the session'),
+    media,
+    kitLine,
+    list,
+    h('h2', {}, 'Share with your coaches'),
+    h('div', { class: 'actions' },
+      navigator.share && button('Share', async () => {
+        try { await navigator.share({ text: box.value }); } catch (e) { if (e.name !== 'AbortError') copy(box.value, box, shareStatus); }
+      }, { class: 'main' }),
+      button('Copy message', () => copy(box.value, box, shareStatus), { class: navigator.share ? '' : 'main' })),
+    shareStatus,
+    h('details', { class: 'msg' }, h('summary', {}, 'See the message'), h('label', { for: 'msg', class: 'soft' }, 'Message to coaches'), box),
+    h('div', { class: 'actions' }, button('Change my choices', () => history.back())),
+  ], moveFocus);
+}
+
+// Home keeps the coach's words and choices. Back returns to where they were.
+home.addEventListener('click', () => { history.pushState(null, ''); showStart(true); });
+
+addEventListener('popstate', e => {
+  if (e.state?.name === 'plan' && s.picks) { refit(); showPlan(true); } else if (e.state?.name) showSetup(true); else showStart(true);
+});
+history.replaceState(null, '');
+showStart(false);
+</script>
+</body>
+</html>
