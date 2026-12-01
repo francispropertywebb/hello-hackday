@@ -43,11 +43,6 @@ button { min-height: 3rem; padding: .7rem 1.1rem; font: inherit; font-weight: 70
 button.main { background: var(--navy); color: #fff; }
 button[aria-disabled=true] { opacity: .55; cursor: default; }
 .actions { display: grid; gap: .6rem; margin: 1.25rem 0; }
-/* Wraps to one column only when very large text leaves no room */
-.intro { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 1rem 0; }
-.intro > div { flex: 1 1 10rem; min-width: 0; }
-.intro h1 { margin: 0 0 .5rem; }
-.intro p { margin: 0; }
 .hero svg { display: block; width: 100%; height: clamp(8rem, 38vw, 14rem); border-radius: .75rem; }
 .words-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .5rem 0; }
 .words-top .label { margin: 0; }
@@ -65,11 +60,13 @@ button[aria-disabled=true] { opacity: .55; cursor: default; }
 .start { padding: .6rem .9rem; border-left: .4rem solid var(--navy); background: var(--bg); }
 figure { margin: 1rem 0; }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--pitch); border-radius: .3rem; }
-.mic { display: grid; place-items: center; width: 6.5rem; height: 6.5rem; flex: none; margin: 0; padding: 0; border-radius: 50%; }
-.mic svg { width: 3.25rem; height: 3.25rem; }
-.mic .stop, .mic[aria-pressed=true] .talk { display: none; }
-.mic[aria-pressed=true] .stop { display: block; }
-.mic[aria-pressed=true] { background: #a3161c; border-color: #a3161c; color: #fff; }
+.mic { display: flex; align-items: center; gap: .6rem; min-height: 3.5rem; margin: 1rem 0; padding: .4rem 1.25rem .4rem 1rem; font-size: 1rem; border: 3px solid var(--navy); border-radius: 1rem; background: var(--vis); color: var(--navy); box-shadow: 0 5px 0 var(--navy); }
+.mic:hover { background: #f1fb6a; }
+.mic:active, .mic.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--navy); }
+.mic svg { width: 2rem; height: 2rem; }
+.mic .stop, .mic.on .talk { display: none; }
+.mic.on .stop { display: block; }
+.mic.on { background: #a3161c; border-color: #a3161c; color: #fff; }
 .heard { padding: .8rem 1rem; margin: 0 0 1.25rem; background: var(--card); border-left: .4rem solid var(--vis); }
 .heard p:last-child { margin: 0; }
 textarea.short { min-height: 7.5rem; font-size: 1.125rem; }
@@ -127,7 +124,13 @@ const COMING = ['We struggled to create chances', 'We were too slow to get back 
 
 const LEVELS = [['support', 'Needs support'], ['right', 'About right'], ['stretch', 'Needs a challenge']];
 
-const SLOTS = [['arrival', 'Arrival', 10], ['warmup', 'Warm-up', 15], ['practice1', 'Practice 1', 20], ['practice2', 'Practice 2', 20], ['game', 'Game', 20], ['finish', 'Finish', 5]];
+const SLOTS = [['arrival', 'Arrival'], ['warmup', 'Warm-up'], ['practice1', 'Practice 1'], ['practice2', 'Practice 2'], ['game', 'Game'], ['finish', 'Finish']];
+// Minutes for each part. Shorter sessions leave out Practice 2, so every activity still has enough time.
+const LENGTHS = {
+  60: { arrival: 5, warmup: 10, practice1: 20, practice2: 0, game: 20, finish: 5 },
+  75: { arrival: 10, warmup: 15, practice1: 20, practice2: 0, game: 25, finish: 5 },
+  90: { arrival: 10, warmup: 15, practice1: 20, practice2: 20, game: 20, finish: 5 },
+};
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -303,9 +306,23 @@ const HEAR_WHY = [
 ];
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
+// Finds a session length such as "an hour and a half" or "75 minutes". Skips match times such as "after 60 minutes".
+const HOURS = [[/\b(?:(?:an|1) hour and a half|1 and a half hours?|1\.5 ?(?:hours?|hrs?)|hour and a half)\b/, 90], [/\b(?:an |1 )?hour and a quarter\b/, 75], [/\b(?:an|1) ?(?:hour|hr)\b/, 60], [/\b(?:2|3) ?(?:hours?|hrs?)\b/, 120], [/\bhalf an hour\b/, 30]];
+function hearLength(x) {
+  const half = x.match(HOURS[4][0]);
+  if (half) return { said: half[0], mins: 30 };
+  for (const [re, mins] of HOURS) { const m = x.match(re); if (m) return { said: m[0], mins }; }
+  for (const m of x.matchAll(/\b(\d{2,3}) ?-?(?:minutes?|mins?)\b/g)) {
+    if (!/\b(?:after|last|first|final|until|for the) $/.test(x.slice(0, m.index))) return { said: m[0], mins: Number(m[1]) };
+  }
+  return null;
+}
+
 function understand(text) {
-  const x = text.toLowerCase().replace(/[’']/g, '').replace(new RegExp(`\\b(${WORDS.join('|')})\\b(?! (?:was|were) (?:close|near|there|free))`, 'g'), w => WORDS.indexOf(w));
+  let x = text.toLowerCase().replace(/[’']/g, '').replace(/\bseventy[ -]five\b/g, '75').replace(/\bforty[ -]five\b/g, '45').replace(/\bninety\b/g, '90').replace(/\bsixty\b/g, '60').replace(new RegExp(`\\b(${WORDS.join('|')})\\b(?! (?:was|were) (?:close|near|there|free))`, 'g'), w => WORDS.indexOf(w));
   const found = {};
+  const time = hearLength(x);
+  if (time) { found.mins = time.mins; x = x.replace(time.said, ' '); }
   const k = x.match(/\b(\d+|no|a) (?:goal)?(?:keepers?|ies?)\b/) || x.match(/\b(\d+|no) goalies?\b/);
   if (k) found.k = k[1] === 'no' ? 0 : k[1] === 'a' ? 1 : Math.min(2, Number(k[1]));
   const n = x.match(/\b(\d{1,2}) (?:of (?:them|us) |confirmed |available )?(?:players?|kids|children|lads|girls|boys|coming|confirmed|available|training|turning up|in total)\b/) || x.match(/\b(?:got|have|having|expecting|with|only) (\d{1,2})\b(?! (?:goal|keeper|goals|nil|minutes|chances|days))/);
@@ -328,7 +345,7 @@ function fitting(slot, n, k, reason) {
 
 <script>
 // APP. Choices are kept in memory only.
-const s = { n: 14, k: 2, problem: '', reason: '', level: 'right', picks: null, note: '', heard: [] };
+const s = { n: 14, k: 2, mins: 90, problem: '', reason: '', level: 'right', picks: null, note: '', heard: [] };
 const NOTE_KEY = 'next-session-note';
 const noteStore = {
   get() { try { return localStorage.getItem(NOTE_KEY) || ''; } catch { return ''; } },
@@ -352,6 +369,7 @@ function h(tag, props, ...kids) {
 }
 const button = (text, onclick, props) => h('button', { type: 'button', onclick, ...props }, text);
 const byId = id => ACTIVITIES.find(a => a.id === id);
+const parts = () => SLOTS.map(([slot, label]) => [slot, label, LENGTHS[s.mins][slot]]).filter(x => x[2]);
 const problem = () => PROBLEMS.find(p => p.id === s.problem);
 
 function radios(name, legend, options, value, onpick, row) {
@@ -437,17 +455,18 @@ function showStart(moveFocus) {
     };
     rec.onerror = e => { failed = true; if (closed) return; reveal('Type what you want to work on'); status.textContent = MIC_HELP[e.error] || 'The microphone stopped. Try again, or type below.'; };
     rec.onend = () => {
-      rec = null; mic.setAttribute('aria-pressed', 'false');
+      rec = null; mic.classList.remove('on'); micLabel.textContent = 'Tap to speak';
       if (!closed && !failed) {
         status.textContent = s.note.trim() ? 'Stopped. Check the words below.' : MIC_HELP['no-speech'];
         reveal(s.note.trim() ? 'Check what we heard' : 'Type what you want to work on');
       }
     };
     try {
-      rec.start(); mic.setAttribute('aria-pressed', 'true'); status.textContent = 'Listening. Tap the square to stop.';
+      rec.start(); mic.classList.add('on'); micLabel.textContent = 'Tap to stop'; status.textContent = 'Listening.';
     } catch { rec = null; status.textContent = MIC_HELP['service-not-allowed']; reveal('Type what you want to work on'); }
-  }, { class: 'mic main', 'aria-pressed': 'false', 'aria-label': 'Tap and talk' });
-  if (mic) mic.innerHTML = MIC_ICON;
+  }, { class: 'mic' });
+  const micLabel = h('span', {}, 'Tap to speak');
+  if (mic) { mic.innerHTML = MIC_ICON; mic.append(micLabel); }
   stopAll = () => { if (rec) rec.abort(); };
 
   // The words stay hidden until talking has finished, the microphone fails, or the coach chooses to type.
@@ -480,24 +499,20 @@ function showStart(moveFocus) {
 
   const saved = noteStore.get();
   show('Plan your next training session', [
-    h('p', {}, 'Areas of improvement'),
+    h('p', {}, 'Tell us the areas you want to improve, how long the session is and how many players you have.'),
     saved && h('div', { class: 'heard' }, h('p', {}, h('strong', {}, 'Your saved note: '), saved),
       h('div', { class: 'actions' }, button('Plan from this note', () => { s.note = saved; read(); }, { class: 'main' }),
         button('Delete this note', () => { noteStore.clear(); showStart(true); }))),
     mic,
+    h('div', { class: 'minor' }, typeInstead,
+      button('Choose from a list instead', () => { s.heard = []; go('setup'); })),
     !mic && h('p', { class: 'soft' }, 'Your browser has no voice button. Tap the box, then use the microphone on your phone’s keyboard. Please don’t use players’ names.'),
     status,
     words,
-    h('div', { class: 'minor' }, typeInstead,
-      button('Choose from a list instead', () => { s.heard = []; go('setup'); })),
   ], moveFocus);
   const hero = h('div', { class: 'hero' });
   hero.innerHTML = HERO;
-  // Two columns: the title and line of text, then the microphone.
-  const heading = view.querySelector('h1');
-  const intro = h('div', { class: 'intro' }, h('div', {}, heading, heading.nextElementSibling), mic);
-  view.prepend(hero, intro);
-  if (moveFocus) heading.focus({ preventScroll: true }); // moving the heading drops its focus
+  view.prepend(hero);
 }
 
 // Fills in the choices from what the coach said. They always check them on the next screen.
@@ -507,6 +522,11 @@ function read() {
   if (f.n >= MIN && f.n <= MAX) { s.n = f.n; s.heard.push(`${f.n} players.`); }
   else if (f.n) s.heard.push(`You said ${f.n} players. We can plan for ${MIN} to ${MAX}, so please set the number.`);
   else s.heard.push('We didn’t hear how many players. Please set the number.');
+  if (LENGTHS[f.mins]) { s.mins = f.mins; s.heard.push(`${f.mins} minutes.`); }
+  else if (f.mins) {
+    s.mins = f.mins < 68 ? 60 : f.mins < 83 ? 75 : 90;
+    s.heard.push(`You said ${f.mins} minutes. We can plan for 60, 75 or 90, so we’ve chosen ${s.mins}.`);
+  } else s.heard.push(`We didn’t hear how long the session is. It’s set to ${s.mins} minutes.`);
   if (f.k != null) { s.k = f.k; s.heard.push(f.k === 2 ? '2 or more keepers.' : `${plural(f.k, 'keeper')}.`); }
   if (PROBLEMS.some(p => p.id === f.problem)) {
     s.problem = f.problem; s.reason = f.reason || 'unsure';
@@ -546,6 +566,7 @@ function showSetup(moveFocus) {
       h('p', { class: 'soft' }, 'Between 8 and 20, including keepers.')),
     radios('keepers', 'How many are keepers?', [[0, '0'], [1, '1'], [2, '2 or more']], s.k, v => { s.k = v; refresh(); }, true),
     count,
+    radios('mins', 'How long is the session?', [[60, '60 minutes'], [75, '75 minutes'], [90, '90 minutes']], s.mins, v => { s.mins = v; }, true),
     radios('problem', 'What went wrong in the match?', PROBLEMS.map(p => [p.id, p.label]), s.problem, v => { s.problem = v; drawReasons(); }),
     h('details', {}, h('summary', {}, 'Not ready yet'), h('ul', {}, COMING.map(c => h('li', {}, c)))),
     reasons,
@@ -563,7 +584,7 @@ function showSetup(moveFocus) {
 // If the number changes, keep activities that still fit and replace the rest.
 function refit() {
   const changes = [];
-  for (const [slot, label] of SLOTS) {
+  for (const [slot, label] of parts()) {
     const old = byId(s.picks[slot]);
     if (old.parts(s.n, s.k)) continue;
     const next = fitting(slot, s.n, s.k, s.reason)[0];
@@ -696,11 +717,11 @@ const levelTip = a => (s.level === 'support' ? `Start easier: ${a.easier}` : s.l
 
 function messageText() {
   let at = 0;
-  const blocks = SLOTS.map(([slot, label, mins]) => {
+  const blocks = parts().map(([slot, label, mins]) => {
     const a = byId(s.picks[slot]), from = at; at += mins;
     return [`*${label.toUpperCase()}: ${a.name}* (${from}-${at} min)`, `Players: ${a.parts(s.n, s.k).text}`, `Area: ${a.area(s.n)}`, ...a.how, levelTip(a), `Say: ${a.say.map(x => `“${x}”`).join(' ')}`].filter(Boolean).join('\n');
   });
-  return [`*TRAINING: ${problem().focus.toUpperCase()}*\n90 minutes, ${s.n} players`, `*Why:* ${problem().why}`,
+  return [`*TRAINING: ${problem().focus.toUpperCase()}*\n${s.mins} minutes, ${s.n} players`, `*Why:* ${problem().why}`,
     `*Kit:* ${kit()}`, `*First:* ${FIRST}`, ...blocks].join('\n\n');
 }
 
@@ -719,7 +740,7 @@ function showPlan(moveFocus, note = '') {
   const status = h('div', { class: 'status', role: 'status' });
   const list = h('div');
   const whole = newCanvas('Animation of the whole session. Written instructions are under each activity.', 960);
-  const wholeList = () => playlist(SLOTS.map(([slot, label, mins]) => [byId(s.picks[slot]), `${label}, ${mins} minutes`]));
+  const wholeList = () => playlist(parts().map(([slot, label, mins]) => [byId(s.picks[slot]), `${label}, ${mins} minutes`]));
   const media = h('div');
   const box = h('textarea', { id: 'msg', readonly: true });
   const shareStatus = h('p', { class: 'status', role: 'status' });
@@ -729,7 +750,7 @@ function showPlan(moveFocus, note = '') {
     wholeList().draw(whole, TITLE_MS);
     media.replaceChildren(player(whole, wholeList, 'whole session'));
     let at = 0;
-    list.replaceChildren(...SLOTS.map(([slot, label, mins]) => {
+    list.replaceChildren(...parts().map(([slot, label, mins]) => {
       const a = byId(s.picks[slot]), options = fitting(slot, s.n, s.k, s.reason), from = at; at += mins;
       return h('section', { class: 'act', 'aria-labelledby': `h-${slot}` },
         h('p', { class: 'time' }, `${label}, ${from} to ${at} minutes`),
