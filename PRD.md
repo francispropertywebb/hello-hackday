@@ -2,7 +2,7 @@
 
 **Status:** agreed 1 December 2026. Sections 1 to 7 and 9 are decisions; section 8 lists what remains unproven.
 
-## 1. Problem
+## 1. Proble
 
 Parents want to help their child improve, but post-match feedback can be heard as criticism. For example, one parent praised their 11-year-old before giving feedback, and she heard it as overly critical with no praise. This is one family's experience.
 
